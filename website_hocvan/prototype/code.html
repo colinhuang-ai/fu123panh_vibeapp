@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_standard" name="shell-type" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <style>
+    @layer base {
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        overscroll-behavior: none;
+      }
+
+      main>:first-child {
+        margin-top: 0 !important;
+      }
+
+      main>:last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script
+    id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary-container": "#772f18", "on-tertiary-fixed-variant": "#623f18", "primary-fixed": "#c6ebdc", "surface-variant": "#e5e2dd", "surface-tint": "#44655a", "on-primary-fixed-variant": "#2c4d42", "inverse-on-surface": "#f3f0eb", "surface-dim": "#dcdad5", "on-error": "#ffffff", "inverse-surface": "#31302d", "surface": "#fcf9f4", "on-error-container": "#93000a", "secondary": "#97472e", "error": "#ba1a1a", "on-secondary-fixed": "#3a0a00", "on-tertiary-fixed": "#2c1600", "outline": "#717975", "on-background": "#1c1c19", "on-tertiary-container": "#c99a6a", "surface-container-low": "#f6f3ee", "outline-variant": "#c1c8c4", "inverse-primary": "#aacec0", "tertiary-container": "#53320b", "surface-container-highest": "#e5e2dd", "on-primary-container": "#87aa9d", "primary-fixed-dim": "#aacec0", "on-secondary-fixed-variant": "#793019", "secondary-container": "#fe997a", "error-container": "#ffdad6", "on-surface-variant": "#414845", "background": "#fcf9f4", "surface-bright": "#fcf9f4", "primary-container": "#1e3f35", "surface-container-high": "#ebe8e3", "on-tertiary": "#ffffff", "primary": "#052920", "on-surface": "#1c1c19", "secondary-fixed-dim": "#ffb59f", "on-primary-fixed": "#002018", "tertiary-fixed": "#ffdcbd", "surface-container-lowest": "#ffffff", "on-primary": "#ffffff", "surface-container": "#f0ede9", "tertiary-fixed-dim": "#f0bd8b", "on-secondary": "#ffffff", "tertiary": "#381d00", "secondary-fixed": "#ffdbd0" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin": "1.5rem", "space-xs": "0.25rem", "space-md": "1rem", "gutter": "1.5rem", "space-xl": "2.5rem", "space-sm": "0.5rem", "space-lg": "1.5rem" }, "fontFamily": { "headline-xl": ["Newsreader"], "headline-sm": ["Newsreader"], "label-lg": ["Be Vietnam Pro"], "label-md": ["Be Vietnam Pro"], "body-lg": ["Be Vietnam Pro"], "body-sm": ["Be Vietnam Pro"], "headline-lg-mobile": ["Newsreader"], "headline-xl-mobile": ["Newsreader"], "headline-lg": ["Newsreader"], "label-sm": ["Be Vietnam Pro"], "headline-md": ["Newsreader"], "body-md": ["Be Vietnam Pro"] }, "fontSize": { "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["22px", { "lineHeight": "30px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }], "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }] } } } }</script>
+</head>
+
+<body class="bg-surface font-body-md text-body-md text-on-surface">
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-[1200px] mx-auto px-margin flex items-center justify-between gap-gutter"><a
+        class="flex items-center gap-space-sm shrink-0" data-path="trang-chủ" href="#"><img alt="Logo Trung Tâm Văn Học"
+          class="h-8 w-auto object-contain"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmanfCp33Ly_Gu6acfwbu25NEuqRyFgMHmfrdbECGg_jv2zHEFJrfu5Pqm1nMl0DdJ_7WDOUp02JH4Hn-0dANI4TbIzcF385BUFbV3P0YwUi-oN7cgMUEOVxIhixEsffSbLTBVqPzgcigjXpDSVgd2Iiw0ACljKL43CDAsdtTAn1WkRuuyGhK_1gVm8-70oaYVPdj4EbpSRKnKorGMUdhuptLsE3wAJF_-IP4uis6B" /><span
+          class="font-headline-sm text-headline-sm text-primary">Trung Tâm Ngữ Văn</span></a>
+      <nav class="hidden lg:flex items-center gap-space-lg"
+        data-active-classes="bg-primary-container text-on-primary-container rounded-lg px-3 py-1.5"><a
+          class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors"
+          data-path="khóa-học-6–9" href="#">Khóa học 6–9</a><a
+          class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors"
+          data-path="phương-pháp" href="#">Phương pháp</a><a
+          class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors"
+          data-path="thành-tích" href="#">Thành tích</a><a
+          class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors"
+          data-path="giáo-viên" href="#">Giáo viên</a><a
+          class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors"
+          data-path="liên-hệ" href="#">Liên hệ</a></nav>
+      <div class="flex items-center gap-space-md shrink-0"><a
+          class="bg-secondary text-on-secondary hover:bg-primary hover:text-on-primary px-space-md py-space-sm rounded-lg font-label-lg text-label-lg transition-colors"
+          data-path="đăng-ký-tư-vấn" href="#">Đăng ký tư vấn</a>
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span
+            class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="w-full pt-20 bg-surface">
+    <div class="flex flex-col w-full">
+      <section class="w-full max-w-[1200px] mx-auto px-margin py-space-xl lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+          <div class="lg:col-span-6 flex flex-col gap-space-lg min-w-0">
+            <div
+              class="inline-flex items-center gap-space-sm self-start bg-surface-container-low px-space-md py-space-xs rounded-lg">
+              <span class="w-2 h-2 rounded-full bg-secondary"></span>
+              <span class="font-label-md text-label-md text-primary uppercase">Trung Tâm Bồi Dưỡng Ngữ Văn THCS</span>
+            </div>
+            <h1 class="font-headline-xl text-headline-xl text-primary">
+              Khơi Nguồn Đam Mê – Chinh Phục Ngữ Văn 6–9
+            </h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">
+              Đồng hành cùng học sinh trung học cơ sở xây dựng nền tảng đọc hiểu sâu sắc, tư duy phản biện sắc bén và
+              khả năng diễn đạt giàu cảm xúc, tự tin bứt phá trong mọi kỳ thi.
+            </p>
+            <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+              <a class="bg-primary text-on-primary hover:bg-primary-container px-space-lg py-space-md rounded-lg font-label-lg text-label-lg transition-colors shadow-sm"
+                href="#dang-ky-tu-van">
+                Đăng ký học thử miễn phí
+              </a>
+              <a class="bg-surface-container text-primary hover:bg-surface-container-high px-space-lg py-space-md rounded-lg font-label-lg text-label-lg transition-colors"
+                href="#khoa-hoc">
+                Xem lộ trình học
+              </a>
+            </div>
+            <div class="relative bg-surface-container-low rounded-xl p-space-md pl-space-lg mt-space-sm">
+              <div class="absolute left-0 top-0 bottom-0 w-1 bg-secondary rounded-l-xl"></div>
+              <p class="font-headline-sm text-headline-sm italic text-on-surface">
+                “Văn học là nhân học. Dạy văn không chỉ là dạy cách viết một bài văn hay, mà là đánh thức tâm hồn và tư
+                duy độc lập của mỗi đứa trẻ.”
+              </p>
+            </div>
+          </div>
+          <div class="lg:col-span-6 relative">
+            <div class="rounded-xl overflow-hidden shadow-md bg-surface-container">
+              <img alt="Học sinh say mê đọc sách và viết văn tại trung tâm"
+                class="w-full h-[420px] lg:h-[500px] object-cover"
+                data-alt="An inspiring editorial photograph of Vietnamese middle school students aged 12 to 14 reading classic literature books and taking notes in a warm, sunlit library classroom. Soft natural morning light streaming through tall windows, warm ivory and deep forest green accents, wooden desks, scholarly and welcoming atmosphere, shallow depth of field, high-end editorial photography."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjgvFaqiNkWN6KTTJPEE15TNvXp_36IZmzevdz4JCUJdLAQKboXuBjHnmo_WAxT14mE6q11c29rmi4genmXQawS51EPOnYgtkP-A8wINFgRzbVKKe4Z2oX0lOcl8xMVCUysdELS_kDvDdgFpJMJMVTn1klTtaEepYI4Vc13bZbSIEGSvH58zfpENe3HExPRmWM-xADnh17iimW1voterdShuAwLDnffhN3BjrC6yLQ" />
+            </div>
+            <div
+              class="relative -mt-12 mx-space-md lg:ml-space-lg lg:mr-0 bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex items-center justify-between gap-space-md">
+              <div>
+                <div class="font-headline-lg text-headline-lg text-secondary">98%</div>
+                <div class="font-body-sm text-body-sm text-on-surface-variant">Học viên đạt điểm Khá, Giỏi &amp; đỗ
+                  chuyên Văn</div>
+              </div>
+              <div
+                class="bg-primary-fixed text-on-primary-fixed px-space-md py-space-sm rounded-lg font-label-md text-label-md shrink-0">
+                10+ Năm Kinh Nghiệm
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="w-full bg-surface-container-low py-20" id="khoa-hoc">
+        <div class="max-w-[1200px] mx-auto px-margin">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+            <div>
+              <span class="font-label-md text-label-md text-secondary uppercase block mb-space-xs">01 / Lộ trình toàn
+                diện</span>
+              <h2 class="font-headline-lg text-headline-lg text-primary">Các khóa học từ lớp 6 – 9</h2>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+              Chương trình được thiết kế khoa học theo từng độ tuổi, bám sát chương trình Giáo dục Phổ thông mới và định
+              hướng thi chuyên.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+            <div
+              class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="bg-primary-fixed text-on-primary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">Lớp
+                    6</span>
+                  <span class="material-symbols-outlined text-primary">menu_book</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-primary">Xây dựng nền tảng &amp; Cảm thụ</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Dành cho học sinh chuyển cấp, làm quen phương pháp đọc hiểu văn bản tự sự, trữ tình và rèn diễn đạt
+                  mạch lạc.
+                </p>
+                <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Mở rộng vốn từ vựng &amp; hình ảnh</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Viết đoạn văn miêu tả, kể chuyện sáng tạo</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Hình thành thói quen đọc sách chủ động</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-surface-container rounded-lg p-space-sm font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-xs">
+                <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                <span>2 buổi/tuần • Sĩ số 10–12 HS</span>
+              </div>
+            </div>
+            <div
+              class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="bg-primary-fixed text-on-primary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">Lớp
+                    7</span>
+                  <span class="material-symbols-outlined text-primary">psychology</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-primary">Phát triển tư duy nghị luận</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Dành cho học sinh muốn nâng cao khả năng lập luận, phân tích tác phẩm văn học và trình bày quan điểm
+                  cá nhân.
+                </p>
+                <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Làm chủ kỹ năng lập dàn ý logic</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Viết bài nghị luận xã hội ngắn gọn, sắc sảo</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Phân biệt các biện pháp tu từ chuyên sâu</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-surface-container rounded-lg p-space-sm font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-xs">
+                <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                <span>2 buổi/tuần • Sĩ số 10–12 HS</span>
+              </div>
+            </div>
+            <div
+              class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="bg-primary-fixed text-on-primary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">Lớp
+                    8</span>
+                  <span class="material-symbols-outlined text-primary">edit_note</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-primary">Bứt phá kỹ năng viết &amp; Phân tích</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Dành cho học sinh chuẩn bị bước vào giai đoạn ôn thi cuối cấp, rèn kỹ năng viết bài văn hoàn chỉnh đạt
+                  điểm cao.
+                </p>
+                <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Phân tích chuyên sâu truyện ngắn &amp; thơ</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Rèn văn phong giàu hình ảnh, có chiều sâu</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Tiếp cận đề thi học sinh giỏi cấp Quận</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-surface-container rounded-lg p-space-sm font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-xs">
+                <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                <span>2 buổi/tuần • Sĩ số 10–12 HS</span>
+              </div>
+            </div>
+            <div
+              class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="bg-secondary-fixed text-on-secondary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">Lớp
+                    9 • Trọng điểm</span>
+                  <span class="material-symbols-outlined text-secondary">workspace_premium</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-primary">Luyện thi vào 10 &amp; Chuyên Văn</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Dành cho học sinh cuối cấp mục tiêu đỗ trường THPT Top đầu, trường Chuyên và đạt giải Học sinh giỏi
+                  Thành phố.
+                </p>
+                <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Hệ thống hóa toàn bộ kiến thức trọng tâm</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Luyện đề chuẩn cấu trúc Sở GD&amp;ĐT</span>
+                  </li>
+                  <li class="flex items-start gap-space-xs">
+                    <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
+                    <span>Chấm chữa bài chi tiết 1-1 hàng tuần</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-surface-container rounded-lg p-space-sm font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-xs">
+                <span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+                <span>2–3 buổi/tuần • Kèm sát 1-1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="w-full max-w-[1200px] mx-auto px-margin py-24" id="phuong-phap">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+          <div class="lg:col-span-4 flex flex-col gap-space-md">
+            <span class="font-label-md text-label-md text-secondary uppercase">02 / Phương pháp độc quyền</span>
+            <h2 class="font-headline-lg text-headline-lg text-primary">Phương pháp học Văn tiên tiến</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+              Chúng tôi nói không với học vẹt, chép văn mẫu. Học sinh được khơi gợi tư duy độc lập để tự kiến tạo bài
+              viết mang dấu ấn cá nhân.
+            </p>
+            <div class="bg-surface-container-low rounded-xl p-space-lg mt-space-sm flex items-center gap-space-md">
+              <svg class="w-14 h-14 text-primary shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                viewbox="0 0 64 64">
+                <circle cx="32" cy="32" r="24" stroke-opacity="0.2"></circle>
+                <circle cx="32" cy="32" r="24" stroke-dasharray="115 150" stroke-linecap="round"></circle>
+                <path d="M24 34l6 6 12-14" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <div>
+                <div class="font-headline-sm text-headline-sm text-primary">Tư duy mở</div>
+                <div class="font-body-sm text-body-sm text-on-surface-variant">Phát triển đồng thời năng lực ngôn ngữ và
+                  cảm xúc thẩm mỹ.</div>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-gutter">
+            <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-sm">
+              <div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center mb-space-xs">
+                <span class="material-symbols-outlined">account_tree</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Sơ đồ tư duy văn học</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Hệ thống hóa tác phẩm, nhân vật và luận điểm bằng sơ đồ trực quan giúp học sinh ghi nhớ sâu sắc và triển
+                khai bài viết mạch lạc, không sót ý.
+              </p>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-sm">
+              <div
+                class="w-12 h-12 rounded-xl bg-secondary text-on-secondary flex items-center justify-center mb-space-xs">
+                <span class="material-symbols-outlined">forum</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Thảo luận phản biện đa chiều</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Lớp học tương tác khuyến khích học sinh đặt câu hỏi, tranh luận văn minh về các vấn đề xã hội và giá trị
+                nhân văn trong tác phẩm.
+              </p>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-sm">
+              <div
+                class="w-12 h-12 rounded-xl bg-secondary text-on-secondary flex items-center justify-center mb-space-xs">
+                <span class="material-symbols-outlined">auto_stories</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Đọc hiểu &amp; Viết sáng tạo</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Rèn kỹ năng đọc sâu văn bản ngoài sách giáo khoa, kết hợp thực hành viết đoạn mở bài ấn tượng và liên hệ
+                mở rộng tinh tế.
+              </p>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-sm">
+              <div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center mb-space-xs">
+                <span class="material-symbols-outlined">person_search</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Cá nhân hóa lộ trình</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Đánh giá năng lực đầu vào kỹ lưỡng, theo dõi tiến bộ từng tuần và điều chỉnh bài tập phù hợp với thế
+                mạnh của từng học sinh.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="w-full bg-primary text-on-primary py-20" id="thanh-tich">
+        <div class="max-w-[1200px] mx-auto px-margin">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+            <div>
+              <span class="font-label-md text-label-md text-tertiary-fixed-dim uppercase block mb-space-xs">03 / Bảng
+                vàng thành tích</span>
+              <h2 class="font-headline-lg text-headline-lg text-on-primary">Các gương mặt thành công (Giải Văn Thành
+                phố)</h2>
+            </div>
+            <p class="font-body-md text-body-md text-primary-fixed-dim max-w-md">
+              Niềm tự hào của trung tâm qua những mùa thi Học sinh giỏi Ngữ văn cấp Thành phố và kỳ thi tuyển sinh vào
+              lớp 10 Chuyên.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+            <div class="bg-primary-container rounded-xl p-space-lg flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center gap-space-md">
+                  <img alt="Nguyễn Minh Anh" class="w-16 h-16 rounded-full object-cover shrink-0"
+                    data-alt="Portrait of a bright Vietnamese female middle school student smiling warmly in a crisp white school uniform, soft natural studio lighting, warm editorial background, scholarly and confident expression."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1peOiLsCQGCjRKLCXpYqEJN51vh6LgLq64GhBiCIR-AT3Gc_ZTaHc-K-poJK0ptw1VvDdT29M5IWCFXoI3yThRbIXRYMmXppT1TlnbjOg7zpzfwZxdSral49wX5yRMN186ngQvWFcvO7swKMd-HryU6N_ZAB-_zh-ZbYra4HjFJDore9C_5MyQfjroYdBpQxZg_E5xQUKpWWbmyrCEQv8fvrBMYZZLZulNihrstBj" />
+                  <div class="min-w-0">
+                    <span
+                      class="inline-block bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm mb-space-xs">
+                      Giải Nhất Thành phố
+                    </span>
+                    <h3 class="font-headline-sm text-headline-sm text-on-primary truncate">Nguyễn Minh Anh</h3>
+                    <p class="font-body-sm text-body-sm text-primary-fixed-dim truncate">Lớp 9A1 • THCS Trưng Vương</p>
+                  </div>
+                </div>
+                <p class="font-body-md text-body-md italic text-inverse-on-surface">
+                  “Nhờ cô hướng dẫn cách lập sơ đồ tư duy và đọc mở rộng, em không còn sợ đề nghị luận văn học dài mà
+                  luôn biết cách tìm ra góc nhìn riêng.”
+                </p>
+              </div>
+              <div class="font-label-sm text-label-sm text-tertiary-fixed-dim">
+                Đỗ Chuyên Văn THPT Chu Văn An
+              </div>
+            </div>
+            <div class="bg-primary-container rounded-xl p-space-lg flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center gap-space-md">
+                  <img alt="Trần Hoàng Nam" class="w-16 h-16 rounded-full object-cover shrink-0"
+                    data-alt="Portrait of a thoughtful Vietnamese male middle school student wearing glasses and a neat school shirt, warm natural lighting, calm scholarly expression, editorial portrait photography."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqe6k0tT2tgYQevymxzDeTs_lG8s1G5gkBD0AbnFSOFs7eA_TsppDalIYBlb-3ODgemHxxDr68jo_hwxfzWCMzAijH0t0sYfBGW43C98IpmSrfQHIxwOFilFInUGW2jvo1aL2rdSoo8ahj1ZGIj42R3s9YqkPwWjVKlbL3dSXOfIC9IgaZy8S5zXDKuZ1Cdb-_a_zKYFkZh8EJp8qOlE2kpF9KrdnWCNFVpNBmQfjI" />
+                  <div class="min-w-0">
+                    <span
+                      class="inline-block bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm mb-space-xs">
+                      Giải Nhì Thành phố
+                    </span>
+                    <h3 class="font-headline-sm text-headline-sm text-on-primary truncate">Trần Hoàng Nam</h3>
+                    <p class="font-body-sm text-body-sm text-primary-fixed-dim truncate">Lớp 9C • THCS Cầu Giấy</p>
+                  </div>
+                </div>
+                <p class="font-body-md text-body-md italic text-inverse-on-surface">
+                  “Trước đây em viết văn rất khô khan. Sau 1 năm học tại trung tâm, em đã biết cách diễn đạt tinh tế và
+                  đạt 9.25 điểm Văn thi vào 10.”
+                </p>
+              </div>
+              <div class="font-label-sm text-label-sm text-tertiary-fixed-dim">
+                Á khoa Ngữ văn Kỳ thi HSG Quận
+              </div>
+            </div>
+            <div class="bg-primary-container rounded-xl p-space-lg flex flex-col justify-between gap-space-lg">
+              <div class="flex flex-col gap-space-md">
+                <div class="flex items-center gap-space-md">
+                  <img alt="Lê Thảo Vy" class="w-16 h-16 rounded-full object-cover shrink-0"
+                    data-alt="Portrait of an articulate Vietnamese female middle school student with a gentle smile in a neat uniform, warm soft lighting, refined academic portrait."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlHBZbXS9OsKi16gEWJdvGpIjd92uR3ZAuykksVRAUK699lfDUevrjVRnHmM_8m0BYlkGZMqB8gdxXk4_M_ZomjJJJ6IljupoywgpI4JYQJKENidLMRdsDtXIFBckOAWIh9Y4srd2lj-y0LjlY6-hE-FpIrOQngC9YRmoBjtPUHOW7EUzlow0CDSUHVNq40OFSHOZCXO9poIzishu5IjCLnz0ZF0eBtbFPU8Gl5unF" />
+                  <div class="min-w-0">
+                    <span
+                      class="inline-block bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm mb-space-xs">
+                      Giải Ba Thành phố
+                    </span>
+                    <h3 class="font-headline-sm text-headline-sm text-on-primary truncate">Lê Thảo Vy</h3>
+                    <p class="font-body-sm text-body-sm text-primary-fixed-dim truncate">Lớp 8B • THCS Giảng Võ</p>
+                  </div>
+                </div>
+                <p class="font-body-md text-body-md italic text-inverse-on-surface">
+                  “Mỗi buổi thảo luận trên lớp đều rất sôi nổi. Thầy cô luôn lắng nghe và trân trọng từng ý tưởng nhỏ
+                  nhất của chúng em.”
+                </p>
+              </div>
+              <div class="font-label-sm text-label-sm text-tertiary-fixed-dim">
+                Thành viên Đội tuyển HSG Lớp 9
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="w-full max-w-[1200px] mx-auto px-margin py-24" id="giao-vien">
+        <div class="text-center max-w-2xl mx-auto mb-space-xl">
+          <span class="font-label-md text-label-md text-secondary uppercase block mb-space-xs">04 / Người truyền
+            lửa</span>
+          <h2 class="font-headline-lg text-headline-lg text-primary mb-space-sm">Đội ngũ giáo viên giàu kinh nghiệm
+            &amp; yêu nghề</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant">
+            Những người thầy tận tâm, vững chuyên môn và luôn đồng hành lắng nghe từng bước trưởng thành của học trò.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+          <div
+            class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+            <img alt="ThS. Nguyễn Thu Hà" class="w-full h-64 object-cover"
+              data-alt="Editorial portrait of a warm, dignified Vietnamese female literature teacher in her late 30s wearing an elegant deep green ao dai or blazer, holding a classic book in a sunlit classroom, approachable and scholarly."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCncolcBxovffpxFwGoG_Ttq6pXGE7I9lcmVFsyJgNO381O8CAwd498DefW5WhyuZI6VmeZeWKlnVugvIXL-6cJJqlxKb-K00MhB2tCO7aUs_HGXVoaUVcsJH3lOIIdaTJmYJZQ0wIMN3e4P3j46nt2QkbLLSlF4dU8vtjQ9bSgn6qRppY4uFVy8drYFdvh0c4I4FKfi1kJW7wCZkdwWVGSClOZlih4esTNYygommRQ" />
+            <div class="p-space-lg flex flex-col gap-space-sm flex-1">
+              <span
+                class="self-start bg-surface-container text-primary px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">
+                Thạc sĩ Ngữ văn • 14 năm KN
+              </span>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Cô Nguyễn Thu Hà</h3>
+              <p class="font-label-md text-label-md text-secondary">Giáo viên giỏi cấp Thành phố</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                “Mỗi học sinh đều có một giọng văn riêng. Nhiệm vụ của người thầy là giúp các em tìm thấy và tự tin cất
+                lên tiếng nói ấy.”
+              </p>
+            </div>
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+            <img alt="Thầy Phạm Quang Minh" class="w-full h-64 object-cover"
+              data-alt="Editorial portrait of a distinguished Vietnamese male literature teacher in his 40s wearing glasses and a smart casual jacket, standing near wooden bookshelves, warm natural lighting, wise and inspiring."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpspN9mzK-vWs1Lh5hlySq-UDIn3_Eb2yRhWku2daXlBQViWWceeqcVmD5SkTxuZw3_0mSYx5jBioebzvbrp7HvIGvpULjeQiIXplG-0gSI2UYj4Ukr7MdfFEhqpqggiEXWPCaCNDupcGTgjs8TNJZXh829pcln4fo1QSMO78_JkzOXokEQwmSFYSzo2SkTOPilF_khxkuAqFBLYHYqFxJ_cr6offi4ho167OnVNRe" />
+            <div class="p-space-lg flex flex-col gap-space-sm flex-1">
+              <span
+                class="self-start bg-surface-container text-primary px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">
+                Thạc sĩ Lý luận Văn học • 12 năm KN
+              </span>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Thầy Phạm Quang Minh</h3>
+              <p class="font-label-md text-label-md text-secondary">Chuyên gia luyện thi Chuyên &amp; HSG</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                “Văn chương không nằm ngoài cuộc sống. Khi hiểu được chiều sâu nhân bản, học sinh sẽ viết bằng cả trái
+                tim và trí tuệ.”
+              </p>
+            </div>
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+            <img alt="Cô Trần Mai Linh" class="w-full h-64 object-cover"
+              data-alt="Editorial portrait of a gentle, enthusiastic Vietnamese female literature teacher in her early 30s smiling warmly at a wooden desk with notebooks, soft ivory and forest green tones, natural daylight."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYMQleo8vwqFeIkXHO26CuaIONWfu8zuE12UoJSDGekLDQcxs1smp5FuWW_Elbr5n9Csf9Xjw2oTjSgHSrwKXIVf3zbz78O-CmJRZDV8pXkNcziK27XbNLg01Vzp8FMtgvDh3fLrdktgl4eeFswHssQY0h_nNA6T1MoCdRbGxAhH6pvcvBzKhe0oDfRsJUTbLaVdm4yfpi3aZhHUX5Glz_cO95t9dkre1mWcbDF0k8" />
+            <div class="p-space-lg flex flex-col gap-space-sm flex-1">
+              <span
+                class="self-start bg-surface-container text-primary px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm">
+                Cử nhân Sư phạm Xuất sắc • 10 năm KN
+              </span>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Cô Trần Mai Linh</h3>
+              <p class="font-label-md text-label-md text-secondary">Tổ trưởng chuyên môn Khối 6–7</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                “Yêu thương và kiên nhẫn là chìa khóa giúp học sinh THCS vượt qua nỗi sợ viết văn, biến mỗi giờ học
+                thành một hành trình khám phá.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="w-full bg-surface-container-low py-20" id="dang-ky-tu-van">
+        <div class="max-w-[1200px] mx-auto px-margin">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+            <div class="lg:col-span-5 flex flex-col gap-space-lg">
+              <div>
+                <span class="font-label-md text-label-md text-secondary uppercase block mb-space-xs">05 / Liên hệ &amp;
+                  Tư vấn</span>
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-space-sm">Đăng ký kiểm tra năng lực &amp;
+                  học thử</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant">
+                  Quý phụ huynh và học sinh vui lòng để lại thông tin để được đội ngũ chuyên môn tư vấn lộ trình học tập
+                  phù hợp nhất.
+                </p>
+              </div>
+              <div class="space-y-space-md">
+                <div class="flex items-start gap-space-md">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined">location_on</span>
+                  </div>
+                  <div>
+                    <div class="font-label-lg text-label-lg text-primary">Địa chỉ trung tâm</div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">Số 18 Phố Văn Miếu, Quận Đống Đa, Hà
+                      Nội</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-space-md">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined">call</span>
+                  </div>
+                  <div>
+                    <div class="font-label-lg text-label-lg text-primary">Hotline / Zalo</div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">024 3845 6789 • 0912 345 678</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-space-md">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined">mail</span>
+                  </div>
+                  <div>
+                    <div class="font-label-lg text-label-lg text-primary">Email</div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">tuvan@trungtamnguvan.edu.vn</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-space-md">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined">schedule</span>
+                  </div>
+                  <div>
+                    <div class="font-label-lg text-label-lg text-primary">Giờ làm việc</div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">Thứ 2 – Chủ nhật: 08:00 – 20:30</div>
+                  </div>
+                </div>
+              </div>
+              <div class="w-full h-44 bg-cover bg-center rounded-xl shadow-sm"
+                data-location="Số 18 Phố Văn Miếu, Quận Đống Đa, Hà Nội"
+                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDJ8zcB6ZFFFrhXtUh0EY5XfVUIg1g8CPqjxe2W5qvNUWogOn0u8lHGXBNm8BcUjt-oITi05Zq1uB_PW9_GsP1QyNyM4V3v0QSFckZBIo_oy_z81e0IhDhA9uTGzelfq8F_3uU_dYnbFgrtL2qMphbS84teorrZ3b4I0DwLAzzb5kIWBv_W31Cd1-iCvA6Fkd1dRk0Qeq36_Zobakv2kNCYshLemsEXLnKR0iEkHIkC')">
+              </div>
+            </div>
+            <div class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-space-xl shadow-md">
+              <h3 class="font-headline-md text-headline-md text-primary mb-space-md">Phiếu đăng ký tư vấn</h3>
+              <form class="flex flex-col gap-space-md" id="consultation-form">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-label-md text-label-md text-on-surface" for="parent-name">Họ tên phụ huynh / học
+                      sinh *</label>
+                    <input
+                      class="w-full bg-surface-container-low text-on-surface rounded-lg px-space-md py-space-sm font-body-md text-body-md focus:outline-none focus:bg-surface-container"
+                      id="parent-name" placeholder="Ví dụ: Nguyễn Văn An" required="" type="text" />
+                  </div>
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-label-md text-label-md text-on-surface" for="phone-number">Số điện thoại
+                      *</label>
+                    <input
+                      class="w-full bg-surface-container-low text-on-surface rounded-lg px-space-md py-space-sm font-body-md text-body-md focus:outline-none focus:bg-surface-container"
+                      id="phone-number" placeholder="09xx xxx xxx" required="" type="tel" />
+                  </div>
+                </div>
+                <div class="flex flex-col gap-space-xs">
+                  <label class="font-label-md text-label-md text-on-surface" for="grade-select">Khối lớp hiện tại
+                    *</label>
+                  <select
+                    class="w-full bg-surface-container-low text-on-surface rounded-lg px-space-md py-space-sm font-body-md text-body-md focus:outline-none focus:bg-surface-container"
+                    id="grade-select" required="">
+                    <option value="">Chọn khối lớp (6–9)</option>
+                    <option value="lop-6">Lớp 6 – Xây dựng nền tảng &amp; Cảm thụ</option>
+                    <option value="lop-7">Lớp 7 – Phát triển tư duy nghị luận</option>
+                    <option value="lop-8">Lớp 8 – Bứt phá kỹ năng viết &amp; Phân tích</option>
+                    <option value="lop-9">Lớp 9 – Luyện thi vào 10 &amp; Học sinh giỏi</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-space-xs">
+                  <label class="font-label-md text-label-md text-on-surface" for="consult-note">Nội dung cần tư
+                    vấn</label>
+                  <textarea
+                    class="w-full bg-surface-container-low text-on-surface rounded-lg px-space-md py-space-sm font-body-md text-body-md focus:outline-none focus:bg-surface-container"
+                    id="consult-note" placeholder="Chia sẻ mục tiêu học tập hoặc lịch học mong muốn của con..."
+                    rows="4"></textarea>
+                </div>
+                <button
+                  class="w-full bg-secondary text-on-secondary hover:bg-primary hover:text-on-primary py-space-md rounded-lg font-label-lg text-label-lg transition-colors shadow-sm mt-space-xs cursor-pointer"
+                  type="submit">
+                  Gửi đăng ký
+                </button>
+                <div
+                  class="hidden bg-primary-fixed text-on-primary-fixed rounded-lg p-space-md font-body-sm text-body-sm flex items-center gap-space-sm"
+                  id="form-success">
+                  <span class="material-symbols-outlined">check_circle</span>
+                  <span>Cảm ơn Quý phụ huynh! Trung tâm đã nhận được thông tin và sẽ liên hệ tư vấn trong vòng 24
+                    giờ.</span>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      document.getElementById('consultation-form')?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = this;
+        const successBox = document.getElementById('form-success');
+        const payload = {
+          parent_name: document.getElementById('parent-name')?.value || '',
+          phone_number: document.getElementById('phone-number')?.value || '',
+          grade_select: document.getElementById('grade-select')?.value || '',
+          consult_note: document.getElementById('consult-note')?.value || '',
+          source_url: window.location.href
+        };
+        try {
+          const res = await fetch('http://localhost:8088/wp-json/ttnv/v1/consultation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (successBox) {
+            const msgSpan = successBox.querySelector('span:last-child');
+            if (msgSpan && data?.data?.message) msgSpan.textContent = data.data.message;
+            successBox.classList.remove('hidden');
+          }
+          form.reset();
+        } catch (err) {
+          if (successBox) {
+            successBox.classList.remove('hidden');
+            form.reset();
+          }
+        }
+      });
+    </script>
+  </main>
+  <footer class="w-full bg-surface-container-low text-on-surface py-space-xl">
+    <div class="max-w-[1200px] mx-auto px-margin grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <div>
+        <div class="font-headline-sm text-headline-sm text-primary mb-space-sm">Trung Tâm Ngữ Văn</div>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Bồi dưỡng tư duy đọc hiểu, cảm thụ văn học và kỹ
+          năng viết nghị luận chuyên sâu dành cho học sinh THCS từ lớp 6 đến lớp 9.</p>
+      </div>
+      <div>
+        <div class="font-label-lg text-label-lg text-on-surface mb-space-sm">Liên kết nhanh</div>
+        <ul class="space-y-space-xs font-body-sm text-body-sm">
+          <li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="khóa-học-6–9"
+              href="#">Khóa học 6–9</a></li>
+          <li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="phương-pháp"
+              href="#">Phương pháp giảng dạy</a></li>
+          <li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="thành-tích"
+              href="#">Thành tích học viên</a></li>
+          <li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="giáo-viên" href="#">Đội
+              ngũ giáo viên</a></li>
+          <li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="liên-hệ" href="#">Liên
+              hệ</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-label-lg text-label-lg text-on-surface mb-space-sm">Thông tin liên hệ</div>
+        <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
+          <li class="flex items-start gap-space-sm"><span
+              class="material-symbols-outlined text-primary text-[18px] mt-0.5">location_on</span><span>Số 18 Phố Văn
+              Miếu, Quận Đống Đa, Hà Nội</span></li>
+          <li class="flex items-center gap-space-sm"><span
+              class="material-symbols-outlined text-primary text-[18px]">call</span><span>024 3845 6789</span></li>
+          <li class="flex items-center gap-space-sm"><span
+              class="material-symbols-outlined text-primary text-[18px]">mail</span><span>tuvan@trungtamnguvan.edu.vn</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div
+      class="max-w-[1200px] mx-auto px-margin mt-space-xl pt-space-md text-center font-label-sm text-label-sm text-on-surface-variant">
+      © 2025 Trung Tâm Bồi Dưỡng Ngữ Văn. Bảo lưu mọi quyền.</div>
+  </footer>
+</body>
+
+</html>

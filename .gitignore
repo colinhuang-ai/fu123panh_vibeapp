@@ -1,18 +1,35 @@
-# Dependencies
+# Dependencies / Libraries
 node_modules/
 **/node_modules/
+vendor/
+**/vendor/
+.pnp
+.pnp.js
 
-# Production builds
+# Build outputs & TypeScript cache
 dist/
 **/dist/
 dist-ssr/
 **/dist-ssr/
+build/
+**/build/
+*.tsbuildinfo
+**/*.tsbuildinfo
 
-# Environment files
+# Environment & Secrets
 .env
-.env.local
-.env.*.local
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
 *.local
+.clasp.json
+credentials*.json
+client_secret*.json
+token*.json
+*.pem
+*.p12
+*.key
 
 # Logs
 logs/
@@ -27,4 +44,4 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
-
+Desktop.ini

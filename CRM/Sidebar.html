@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Tiệm Gà Rán Nhỏ</title>
+  <style>
+    :root {
+      --primary: #DC2626;
+      --primary-hover: #B91C1C;
+      --accent: #EA580C;
+      --success: #15803D;
+      --bg: #FFFBEB;
+      --card: #FFFFFF;
+      --border: #FED7AA;
+      --text: #1F2937;
+      --muted: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #F9FAFB;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .guardrail-banner {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .guardrail-banner strong {
+      display: block;
+      color: #9A3412;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+
+    .guardrail-banner span {
+      color: #7C2D12;
+      font-size: 11.5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #374151;
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #D1D5DB;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-send {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: #EEF2FF;
+      color: #1D4ED8;
+      border: 1px solid #C7D2FE;
+    }
+
+    .btn-outline {
+      background: #F3F4F6;
+      color: #374151;
+      border: 1px solid #D1D5DB;
+    }
+
+    .btn-danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-consent {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .badge-type {
+      background: #FFEDD5;
+      color: #9A3412;
+    }
+
+    .draft-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .word-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: -6px;
+      margin-bottom: 8px;
+      text-align: right;
+    }
+
+    .word-ok {
+      color: var(--success);
+    }
+
+    .word-over {
+      color: var(--primary);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .toast {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      white-space: pre-line;
+    }
+
+    .toast.success {
+      display: block;
+      background: #DCFCE7;
+      color: #14532D;
+      border: 1px solid #86EFAC;
+    }
+
+    .toast.error {
+      display: block;
+      background: #FEE2E2;
+      color: #7F1D1D;
+      border: 1px solid #FCA5A5;
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #4B5563;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-line input {
+      margin-top: 2px;
+    }
+
+    .muted-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="guardrail-banner">
+    <strong>🛡️ Rào chắn an toàn đang bật</strong>
+    <span>Chỉ tạo nháp cho khách có <b>Nhận bản tin = "Có"</b>. Không bao giờ tự động gửi — bạn kiểm tra và bấm gửi từng tin.</span>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-num" id="statConsented">-</div>
+      <div class="stat-label">Đồng ý "Có"</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statPending">-</div>
+      <div class="stat-label">Nháp chờ duyệt</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statSent">-</div>
+      <div class="stat-label">Đã duyệt gửi</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnDraft" onclick="switchTab('draft')">1. Soạn nháp</button>
+    <button class="tab-btn" id="tabBtnReview" onclick="switchTab('review')">2. Duyệt & Gửi (<span id="tabPendingCount">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: SOẠN NHÁP -->
+  <div id="panelDraft" class="panel active">
+    <div class="card">
+      <label for="scenarioSelect">Chọn mẫu kịch bản (đã chốt duyệt)</label>
+      <select id="scenarioSelect" onchange="onScenarioChange()">
+        <option value="AFTER_PURCHASE">(a) Hỏi thăm sau khi mua</option>
+        <option value="BIRTHDAY">(b) Chúc mừng sinh nhật (có ngày sinh)</option>
+        <option value="WINBACK">(c) Khách lâu không quay lại</option>
+      </select>
+
+      <div id="filterAfterPurchase">
+        <label for="recentDaysInput">Khách có "Lần mua cuối" trong vòng (ngày):</label>
+        <input type="number" id="recentDaysInput" value="7" min="0" max="60">
+      </div>
+
+      <div id="filterBirthday" style="display:none;">
+        <label for="birthdayWindowSelect">Khoảng ngày sinh nhật:</label>
+        <select id="birthdayWindowSelect">
+          <option value="0">Đúng hôm nay</option>
+          <option value="7" selected>Trong 7 ngày tới</option>
+          <option value="-1">Trong tháng hiện tại</option>
+        </select>
+        <div class="muted-note">* Tự động bỏ qua khách để trống cột Ngày sinh.</div>
+      </div>
+
+      <div id="filterWinback" style="display:none;">
+        <label for="inactiveDaysInput">Số ngày chưa quay lại tối thiểu:</label>
+        <input type="number" id="inactiveDaysInput" value="30" min="7" max="365">
+      </div>
+
+      <label for="nameStyleSelect" style="margin-top:8px;">Cách điền chỗ trống {Tên}:</label>
+      <select id="nameStyleSelect">
+        <option value="given" selected>Tên gọi thân mật (ví dụ: Minh Anh -> Anh)</option>
+        <option value="full">Họ và tên đầy đủ</option>
+      </select>
+
+      <div class="card" style="background:#FFFBEB; border-color:#FDE68A; margin-top:6px; padding:9px;">
+        <div style="font-size:11.5px; font-weight:600; color:#92400E; margin-bottom:4px;">Xem trước mẫu tin:</div>
+        <div id="templatePreview" style="font-size:12px; color:#1F2937;"></div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnGenerate" onclick="handleGenerateDrafts()">
+        📝 Tạo Bản Nháp (Chưa Gửi)
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: DUYỆT & BẤM GỬI -->
+  <div id="panelReview" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span style="font-size:12px; font-weight:600; color:#374151;">Danh sách nháp chờ bạn duyệt</span>
+      <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="refreshState()">🔄 Làm mới</button>
+    </div>
+    <div id="draftListContainer">
+      <div class="empty-state">Đang tải danh sách bản nháp...</div>
+    </div>
+  </div>
+
+  <script>
+    var appState = {
+      templates: {},
+      pendingDrafts: []
+    };
+
+    function showToast(msg, type) {
+      var el = document.getElementById('toast');
+      el.className = 'toast ' + (type || 'success');
+      el.textContent = msg;
+      setTimeout(function() {
+        if (el.textContent === msg) {
+          el.className = 'toast';
+        }
+      }, 7000);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabBtnDraft').classList.toggle('active', tab === 'draft');
+      document.getElementById('tabBtnReview').classList.toggle('active', tab === 'review');
+      document.getElementById('panelDraft').classList.toggle('active', tab === 'draft');
+      document.getElementById('panelReview').classList.toggle('active', tab === 'review');
+    }
+
+    function onScenarioChange() {
+      var sc = document.getElementById('scenarioSelect').value;
+      document.getElementById('filterAfterPurchase').style.display = sc === 'AFTER_PURCHASE' ? 'block' : 'none';
+      document.getElementById('filterBirthday').style.display = sc === 'BIRTHDAY' ? 'block' : 'none';
+      document.getElementById('filterWinback').style.display = sc === 'WINBACK' ? 'block' : 'none';
+
+      var tpl = appState.templates[sc];
+      document.getElementById('templatePreview').textContent = tpl ? tpl.body : '';
+    }
+
+    function countWords(str) {
+      var s = (str || '').trim();
+      return s ? s.split(/\s+/).length : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDashboard(data) {
+      if (!data) return;
+      appState.templates = data.templates || {};
+      appState.pendingDrafts = data.pendingDrafts || [];
+
+      document.getElementById('statConsented').textContent = data.stats.consentedCustomers;
+      document.getElementById('statPending').textContent = data.stats.pendingDrafts;
+      document.getElementById('statSent').textContent = data.stats.sentMessages;
+      document.getElementById('tabPendingCount').textContent = data.stats.pendingDrafts;
+
+      onScenarioChange();
+      renderDraftList();
+    }
+
+    function renderDraftList() {
+      var container = document.getElementById('draftListContainer');
+      var list = appState.pendingDrafts;
+
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="empty-state">Hiện chưa có bản nháp nào chờ duyệt.<br>Hãy sang mục <b>1. Soạn nháp</b> để tạo nháp mới.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i];
+        var wc = countWords(d.body);
+        var wcClass = wc < 40 ? 'word-ok' : 'word-over';
+        var hasEmail = Boolean(d.email);
+        var contactLine = [];
+        if (d.email) contactLine.push('📧 ' + escapeHtml(d.email));
+        if (d.phone) contactLine.push('📱 ' + escapeHtml(d.phone));
+
+        html += '<div class="card" id="card-' + escapeHtml(d.draftId) + '">' +
+          '<div class="draft-header">' +
+            '<div>' +
+              '<strong>' + escapeHtml(d.customerName) + '</strong> <span style="color:#6B7280;font-size:11px;">(' + escapeHtml(d.customerId) + ')</span><br>' +
+              '<span style="font-size:11px;color:#4B5563;">' + (contactLine.join(' • ') || 'Chưa có Email/SĐT') + '</span>' +
+            '</div>' +
+            '<span class="badge badge-consent">Đồng ý: ' + escapeHtml(d.consent) + '</span>' +
+          '</div>' +
+          '<div style="margin-bottom:8px;"><span class="badge badge-type">' + escapeHtml(d.templateLabel) + '</span></div>' +
+
+          '<label>Tiêu đề Email</label>' +
+          '<input type="text" id="subj-' + i + '" value="' + escapeHtml(d.subject) + '">' +
+
+          '<label>Nội dung tin nháp (chỉnh sửa nếu cần)</label>' +
+          '<textarea id="body-' + i + '" oninput="updateWordCounter(' + i + ')">' + escapeHtml(d.body) + '</textarea>' +
+          '<div id="wc-' + i + '" class="word-counter ' + wcClass + '">' + wc + ' / 39 từ tối đa</div>' +
+
+          '<label class="checkbox-line">' +
+            '<input type="checkbox" id="promo-' + i + '">' +
+            '<span>Chủ tiệm xác nhận đã quyết định nếu nội dung trên có cam kết/ưu đãi riêng.</span>' +
+          '</label>' +
+
+          '<div class="action-row">' +
+            '<button class="btn btn-send" ' + (hasEmail ? '' : 'disabled title="Khách chưa có Email"') + ' onclick="submitDecision(' + i + ', \'SEND_EMAIL\')">✉️ Duyệt & Gửi Email</button>' +
+            '<button class="btn btn-secondary" ' + (hasEmail ? '' : 'disabled title="Khách chưa có Email"') + ' onclick="submitDecision(' + i + ', \'CREATE_GMAIL_DRAFT\')">📥 Lưu Gmail Nháp</button>' +
+          '</div>' +
+          '<div class="action-row">' +
+            '<button class="btn btn-outline" onclick="copyAndMarkSent(' + i + ')">📋 Copy & Đã gửi Zalo/SMS</button>' +
+            '<button class="btn btn-outline" onclick="submitDecision(' + i + ', \'SKIP_DRAFT\')">⏭️ Bỏ qua</button>' +
+          '</div>' +
+          '<div style="margin-top:6px;">' +
+            '<button class="btn btn-danger btn-block" onclick="handleOptOut(\'' + escapeHtml(d.customerId) + '\', \'' + escapeHtml(d.customerName) + '\')">🚫 Khách nhắn "Ngừng" (Chuyển sang Không nhận tin)</button>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function updateWordCounter(idx) {
+      var val = document.getElementById('body-' + idx).value;
+      var wc = countWords(val);
+      var el = document.getElementById('wc-' + idx);
+      el.textContent = wc + ' / 39 từ tối đa' + (wc >= 40 ? ' (Vượt giới hạn < 40 từ!)' : '');
+      el.className = 'word-counter ' + (wc < 40 ? 'word-ok' : 'word-over');
+    }
+
+    function handleGenerateDrafts() {
+      var btn = document.getElementById('btnGenerate');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang lọc khách & tạo nháp...';
+
+      var params = {
+        scenario: document.getElementById('scenarioSelect').value,
+        recentDays: Number(document.getElementById('recentDaysInput').value || 7),
+        birthdayWindowDays: Number(document.getElementById('birthdayWindowSelect').value),
+        inactiveDays: Number(document.getElementById('inactiveDaysInput').value || 30),
+        useGivenNameOnly: document.getElementById('nameStyleSelect').value === 'given'
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = '📝 Tạo Bản Nháp (Chưa Gửi)';
+          renderDashboard(res.dashboard);
+          var summary = 'Đã tạo ' + res.createdCount + ' bản nháp mới.\n' +
+            '• Bỏ qua do không đồng ý nhận tin ("Không"): ' + res.skippedNoConsent + '\n' +
+            '• Không thuộc diện ngày lọc / thiếu ngày sinh: ' + res.skippedCondition +
+            (res.skippedDuplicate ? '\n• Đã có sẵn nháp chờ duyệt: ' + res.skippedDuplicate : '');
+          showToast(summary, 'success');
+          if (res.createdCount > 0) {
+            switchTab('review');
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = '📝 Tạo Bản Nháp (Chưa Gửi)';
+          showToast(err.message || String(err), 'error');
+        })
+        .generateDraftBatch(params);
+    }
+
+    function submitDecision(idx, action) {
+      var d = appState.pendingDrafts[idx];
+      if (!d) return;
+
+      var subj = document.getElementById('subj-' + idx).value;
+      var body = document.getElementById('body-' + idx).value;
+      var promoApproved = document.getElementById('promo-' + idx).checked;
+
+      if (action === 'SEND_EMAIL') {
+        var ok = confirm('Xác nhận DUYỆT & GỬI EMAIL tới ' + d.customerName + ' (' + d.email + ')?\n\nNội dung:\n' + body);
+        if (!ok) return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          showToast(res.message, 'success');
+          renderDashboard(res.dashboard);
+        })
+        .withFailureHandler(function(err) {
+          showToast(err.message || String(err), 'error');
+        })
+        .processDraftDecision({
+          draftId: d.draftId,
+          action: action,
+          subject: subj,
+          body: body,
+          ownerApprovedCommitment: promoApproved
+        });
+    }
+
+    function copyAndMarkSent(idx) {
+      var d = appState.pendingDrafts[idx];
+      if (!d) return;
+      var body = document.getElementById('body-' + idx).value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body);
+      }
+      var ok = confirm('Đã sao chép nội dung tin nháp cho ' + d.customerName + (d.phone ? ' (SĐT: ' + d.phone + ')' : '') + '.\n\nSau khi bạn dán và tự bấm gửi qua Zalo/SMS/Facebook, bấm OK để đánh dấu "Đã duyệt & Gửi thủ công".');
+      if (!ok) return;
+      submitDecision(idx, 'MARK_MANUAL_SENT');
+    }
+
+    function handleOptOut(customerId, customerName) {
+      var ok = confirm('Chuyển cột "Nhận bản tin" của khách ' + customerName + ' (' + customerId + ') sang "Không" và hủy mọi tin nháp đang chờ?');
+      if (!ok) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          showToast(res.message, 'success');
+          renderDashboard(res.dashboard);
+        })
+        .withFailureHandler(function(err) {
+          showToast(err.message || String(err), 'error');
+        })
+        .registerCustomerOptOut(customerId);
+    }
+
+    function refreshState() {
+      google.script.run
+        .withSuccessHandler(renderDashboard)
+        .withFailureHandler(function(err) {
+          showToast(err.message || String(err), 'error');
+        })
+        .getDashboardState();
+    }
+
+    window.onload = refreshState;
+  </script>
+</body>
+</html>

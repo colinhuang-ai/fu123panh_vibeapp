@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ thu chi homestay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eef4; --surface:#fbfcfe; --surface2:#eef2f7; --ink:#14213d; --muted:#5a6980; --line:#d2dbe6;
+  --primary:#14213d; --on-primary:#ffffff; --hi:#f6c915; --on-hi:#14213d; --mark:#f6c915;
+  --income:#12795a; --expense:#c42b3a; --warn:#8a5300; --warn-bg:#fff1cf; --err:#b3202e; --err-bg:#fde5e8; --ok-bg:#dcf3ea; --info-bg:#e3ecfb;
+  --shadow:0 1px 2px rgba(20,33,61,.10); color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220; --surface:#131c2f; --surface2:#1a2438; --ink:#e7edf8; --muted:#92a1bb; --line:#27334b;
+    --primary:#f6c915; --on-primary:#14213d; --hi:#f6c915; --on-hi:#14213d; --mark:rgba(246,201,21,.38);
+    --income:#4fd1a1; --expense:#ff8a94; --warn:#f3c76b; --warn-bg:#3a2d10; --err:#ff9aa3; --err-bg:#3d1820; --ok-bg:#12352b; --info-bg:#182a4d;
+    --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --surface:#131c2f; --surface2:#1a2438; --ink:#e7edf8; --muted:#92a1bb; --line:#27334b;
+  --primary:#f6c915; --on-primary:#14213d; --hi:#f6c915; --on-hi:#14213d; --mark:rgba(246,201,21,.38);
+  --income:#4fd1a1; --expense:#ff8a94; --warn:#f3c76b; --warn-bg:#3a2d10; --err:#ff9aa3; --err-bg:#3d1820; --ok-bg:#12352b; --info-bg:#182a4d;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+@media (min-width:700px){
+  body{display:flex;justify-content:center;align-items:center}
+  #app{height:min(880px,100%);border-radius:30px;border:1px solid var(--line);box-shadow:0 24px 70px rgba(10,20,40,.28)}
+}
+
+.top{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+.top h1{font-size:20px;font-weight:700;margin:0;flex:1;letter-spacing:-.01em}
+.top .sub{font-size:12.5px;color:var(--muted);font-weight:500}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:active{background:var(--surface2)}
+.scroll{flex:1;overflow-y:auto;padding:4px 18px 24px;-webkit-overflow-scrolling:touch}
+
+.nav{display:grid;grid-template-columns:1fr 1fr 78px 1fr 1fr;align-items:end;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px 8px}
+.nav button.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:500;color:var(--muted);position:relative}
+.nav button.tab.on{color:var(--ink);font-weight:700}
+.nav button.tab.on svg{stroke-width:2.4}
+.nav .badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--expense);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.fab{width:62px;height:62px;border-radius:22px;background:var(--hi);color:var(--on-hi);display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 6px 18px rgba(20,33,61,.28);border:3px solid var(--surface)}
+.fab:active{transform:scale(.96)}
+
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--muted);text-align:center}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+.chip small{opacity:.7;font-weight:500;margin-left:4px}
+.chip.miss{border-color:var(--err)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;background:var(--surface2);color:var(--ink);min-height:46px}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.hi{background:var(--hi);color:var(--on-hi)}
+.btn.danger{background:var(--err-bg);color:var(--err)}
+.btn.block{width:100%}
+.btn.sm{padding:8px 12px;min-height:36px;font-size:13.5px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:17px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.in{color:var(--income)} .out{color:var(--expense)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.panel h3{margin:0 0 8px;font-size:14px;font-weight:700}
+.sect{font-size:13.5px;font-weight:700;margin:16px 0 6px;color:var(--ink)}
+.muted{color:var(--muted)} .sm{font-size:13px}.xs{font-size:12px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--surface2);color:var(--muted);margin:0 4px 0 0}
+.tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.err{background:var(--err-bg);color:var(--err)} .tag.ok{background:var(--ok-bg);color:var(--income)} .tag.info{background:var(--info-bg);color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--muted)}
+.dot.operating{background:var(--income)} .dot.building{background:var(--hi)} .dot.planning{background:var(--muted)}
+.src{width:34px;height:34px;border-radius:11px;background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--muted)}
+.dayhead{font-size:12.5px;font-weight:700;color:var(--muted);padding:14px 0 2px;display:flex;justify-content:space-between}
+
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--primary)}
+.bar.warn i{background:#d99a00} .bar.err i{background:var(--expense)}
+.mark{background:linear-gradient(transparent 52%,var(--mark) 52%,var(--mark) 94%,transparent 94%);padding:0 .12em;border-radius:2px}
+.chart{width:100%;height:auto;display:block}
+.chart .ci{fill:var(--income)} .chart .co{fill:var(--expense)} .chart .cp{fill:var(--primary)} .chart text{fill:var(--muted);font-size:9px}
+
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 12px;margin:8px 0 6px;font-size:13px;background:var(--info-bg)}
+.banner.warn{background:var(--warn-bg);color:var(--warn)} .banner.err{background:var(--err-bg);color:var(--err)}
+.banner button{margin-left:auto;font-weight:700;flex:none}
+
+.ov{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;animation:slideIn .18s ease-out}
+.sheetwrap{position:absolute;inset:0;z-index:30;background:rgba(10,18,32,.5);display:flex;align-items:flex-end;animation:fade .15s}
+.sheet{width:100%;background:var(--surface);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88%;overflow-y:auto;animation:up .2s ease-out}
+.sheet h2{margin:0 0 12px;font-size:17px}
+@keyframes slideIn{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(30px)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ov,.sheet,.sheetwrap{animation:none}.wave i{animation:none!important}}
+.ovhead{display:flex;align-items:center;gap:6px;padding:12px 12px 6px}
+.ovhead h2{flex:1;margin:0;font-size:17px;font-weight:700}
+.ovfoot{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface);display:flex;gap:10px}
+.ovfoot .btn{flex:1}
+
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line)}
+.opt:last-child{border-bottom:0}
+.opt .ico{width:46px;height:46px;border-radius:15px;background:var(--surface2);display:grid;place-items:center;flex:none}
+.opt.hl .ico{background:var(--hi);color:var(--on-hi)}
+.opt b{display:block;font-size:15px} .opt span{font-size:12.5px;color:var(--muted)}
+
+.field{margin:14px 0}
+.field>label,.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field>label em{font-style:normal;color:var(--err);margin-left:6px}
+input[type=text],input[type=date],input[type=search],select,textarea,input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-height:46px}
+select{appearance:auto}
+.amtbox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.amtbox input{border:0;background:none;font-size:34px;font-weight:700;padding:0;min-height:auto;letter-spacing:-.02em}
+.amtbox input:focus{outline:none}
+.words{font-size:15px;font-weight:600;margin-top:4px;min-height:22px}
+.quote{font-size:14px;font-style:italic;padding:10px 12px;border-left:3px solid var(--hi);background:var(--surface);border-radius:0 12px 12px 0;margin:4px 0}
+.thumb{width:64px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:var(--surface2)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch input{width:46px;height:28px;accent-color:var(--primary)}
+.mic{width:128px;height:128px;border-radius:44px;background:var(--hi);color:var(--on-hi);display:grid;place-items:center;margin:8px auto;box-shadow:0 10px 30px rgba(246,201,21,.38);transition:transform .15s}
+.mic.on{transform:scale(1.06);box-shadow:0 0 0 14px rgba(246,201,21,.25),0 10px 30px rgba(246,201,21,.38)}
+.wave{display:flex;gap:4px;height:34px;align-items:center;justify-content:center}
+.wave i{width:5px;height:8px;border-radius:3px;background:var(--ink);opacity:.35}
+.wave.on i{animation:wv .9s ease-in-out infinite;opacity:1}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.45s}
+@keyframes wv{0%,100%{height:8px}50%{height:32px}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--surface2);padding:0}
+.ph.on{border-color:var(--primary)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ck{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:7px;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center}
+.ph.on .ck{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.ph .st{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:11.5px;font-weight:600;background:rgba(10,18,32,.72);color:#fff}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:60;background:var(--primary);color:var(--on-primary);padding:12px 14px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t td,table.t th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.auditrow{font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.empty{text-align:center;padding:36px 12px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top" id="top"></div>
+  <div class="scroll" id="screen"></div>
+  <nav class="nav" id="nav" aria-label="Điều hướng chính"></nav>
+  <div id="ov"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   Tiện ích
+   ===================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.,\/\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const nf = new Intl.NumberFormat('vi-VN');
+const vnd = n => nf.format(Math.round(n)) + 'đ';
+const short = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e9) return s + (a / 1e9).toFixed(2).replace(/\.?0+$/, '') + ' tỷ'; if (a >= 1e6) return s + (a / 1e6).toFixed(1).replace(/\.0$/, '') + ' tr'; if (a >= 1e3) return s + Math.round(a / 1e3) + 'k'; return s + Math.round(a); };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseYmd = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const todayStr = () => ymd(new Date());
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dmy = s => { const a = s.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; };
+const DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+function dateLabel(s) { const t = todayStr(); if (s === t) return 'Hôm nay'; if (s === addDays(t, -1)) return 'Hôm qua'; const d = parseYmd(s); return DOW[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const delay = ms => new Promise(r => setTimeout(r, ms));
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* Đọc số tiền thành chữ */
+const DG = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+function three(n, full) {
+  const h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), u = n % 10, p = [];
+  if (h > 0 || (full && (t > 0 || u > 0))) p.push(DG[h] + ' trăm');
+  if (t > 1) { p.push(DG[t] + ' mươi'); if (u === 1) p.push('mốt'); else if (u === 5) p.push('lăm'); else if (u > 0) p.push(DG[u]); }
+  else if (t === 1) { p.push('mười'); if (u === 5) p.push('lăm'); else if (u > 0) p.push(DG[u]); }
+  else if (u > 0) { if (h > 0 || full) p.push('lẻ'); p.push(DG[u]); }
+  return p.join(' ');
+}
+function vnWords(n) {
+  n = Math.round(n || 0); if (n <= 0) return 'Chưa có số tiền';
+  const ty = Math.floor(n / 1e9); let r = n % 1e9; const tr = Math.floor(r / 1e6); r %= 1e6; const ng = Math.floor(r / 1e3); r %= 1e3; const parts = [];
+  if (ty) parts.push(three(ty, false) + ' tỷ');
+  if (tr) parts.push(three(tr, !!ty) + ' triệu');
+  if (ng) parts.push(three(ng, !!(ty || tr)) + ' nghìn');
+  if (r) parts.push(three(r, !!(ty || tr || ng)));
+  const s = parts.join(' '); return s.charAt(0).toUpperCase() + s.slice(1) + ' đồng';
+}
+
+/* Icon */
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  inbox: '<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  build: '<path d="M3 21h18"/><path d="M6 21V9h6v12"/><path d="M12 9l6-4v16"/><path d="M9 13h0M9 17h0"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+  pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/>',
+  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'
+};
+const ic = (n, s) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+
+/* =====================================================================
+   Danh mục & từ khóa
+   ===================================================================== */
+/* kw bắt đầu bằng "!" = từ khóa mạnh (chắc chắn là chi vận hành) */
+const CATS = [
+  { id: 'dien', name: 'Điện', type: 'expense', kw: ['!tien dien', '!hoa don dien', 'evn', 'dien luc'] },
+  { id: 'nuoc', name: 'Nước', type: 'expense', kw: ['!tien nuoc', '!hoa don nuoc', 'nuoc sach'] },
+  { id: 'net', name: 'Internet & TV', type: 'expense', kw: ['!internet', '!wifi', 'truyen hinh', 'cap quang'] },
+  { id: 'giat', name: 'Giặt ủi & khăn ga', type: 'expense', kw: ['!giat ui', '!giat', '!khan ga'] },
+  { id: 'vesinh', name: 'Vệ sinh', type: 'expense', kw: ['!ve sinh', '!don phong', '!don dep', 'thu rac', 'don nha'] },
+  { id: 'sua', name: 'Sửa chữa & thợ', type: 'expense', kw: ['!goi tho', '!sua chua', 'sua', 'bao tri', 'bao duong', 'chong tham', 'thay', 'tho'] },
+  { id: 'vattu', name: 'Vật tư & đồ dùng', type: 'expense', kw: ['giay ve sinh', 'dau goi', 'xa phong', 'do dung', 'bong den', 'vat tu', 'mua'] },
+  { id: 'luong', name: 'Lương & nhân sự', type: 'expense', kw: ['!luong', '!nhan vien', 'thuong', 'phu cap'] },
+  { id: 'hoahong', name: 'Hoa hồng OTA', type: 'expense', kw: ['!hoa hong', '!booking', '!airbnb', '!agoda', '!traveloka'] },
+  { id: 'mkt', name: 'Marketing', type: 'expense', kw: ['!quang cao', 'ads', 'chup anh', 'content', 'facebook', 'tiktok'] },
+  { id: 'tiep', name: 'Ăn uống & tiếp khách', type: 'expense', kw: ['!an sang', '!an trua', '!an toi', '!tiep khach', '!an uong', 'ca phe', 'cafe', 'trai cay'] },
+  { id: 'phi', name: 'Thuế & phí', type: 'expense', kw: ['!thue', '!bao hiem', 'le phi', 'phi quan ly'] },
+  { id: 'khac', name: 'Chi khác', type: 'expense', kw: [] },
+  { id: 'i_phong', name: 'Tiền phòng ngoài POS', type: 'income', kw: ['tien phong', 'thanh toan phong'] },
+  { id: 'i_coc', name: 'Tiền cọc', type: 'income', kw: ['tien coc', 'dat coc', 'nhan coc', 'khach coc'] },
+  { id: 'i_phu', name: 'Phụ thu & dịch vụ', type: 'income', kw: ['phu thu', 'dich vu'] },
+  { id: 'i_khac', name: 'Thu khác', type: 'income', kw: [] }
+];
+const INCOME_KW = ['khach tra', 'khach coc', 'nhan coc', 'tien coc', 'dat coc', 'thu tien', 'thu them', 'phu thu', 'tien phong'];
+
+const TPL_NEW = [
+  ['Móng & san lấp', 'San lấp & móng', 10], ['Phần thô', 'Vật tư phần thô', 22], ['Phần thô', 'Nhân công phần thô', 12],
+  ['Điện nước', 'Điện', 7], ['Điện nước', 'Cấp thoát nước', 6], ['Hoàn thiện', 'Sơn & bả', 5], ['Hoàn thiện', 'Ốp lát', 6],
+  ['Hoàn thiện', 'Cửa & lan can', 6], ['Nội thất & thiết bị', 'Nội thất', 12], ['Nội thất & thiết bị', 'Thiết bị & điện lạnh', 6],
+  ['Cảnh quan', 'Cảnh quan sân vườn', 4], ['Khác', 'Chi phí chung & khác', 4]
+];
+const TPL_REN = [
+  ['Phần thô', 'Vật tư phần thô', 30], ['Phần thô', 'Nhân công phần thô', 20], ['Hoàn thiện', 'Sơn & bả', 10], ['Hoàn thiện', 'Ốp lát', 12],
+  ['Nội thất & thiết bị', 'Thiết bị & điện lạnh', 16], ['Khác', 'Chi phí chung & khác', 12]
+];
+const TPL_SHARED = [
+  ['Hạ tầng', 'Đường nội bộ', 35], ['Hạ tầng', 'Điện & nước chung', 25], ['Hạ tầng', 'Cổng & hàng rào', 15],
+  ['Cảnh quan', 'Cảnh quan sân vườn', 15], ['Khác', 'Chi phí chung & khác', 10]
+];
+const WP_KW = {
+  'San lấp & móng': ['san lap', 'mong', 'ep coc', 'coc khoan'],
+  'Vật tư phần thô': ['xi mang', 'thep', 'gach', 'cat da', 'be tong', 'vlxd', 'vat lieu', 'vat tu'],
+  'Nhân công phần thô': ['thau tho', 'thau xay', 'tho xay', 'nhan cong', 'cong nhat', 'tien cong', 'tho ho', 'tho'],
+  'Điện': ['thau dien', 'tho dien', 'day dien', 'dien'],
+  'Cấp thoát nước': ['ong nuoc', 'thau nuoc', 'tho nuoc', 'cap thoat nuoc', 'be phot', 'bon nuoc'],
+  'Sơn & bả': ['son', 'ba matit', 'ba tuong', 'tho son', 'thau son'],
+  'Ốp lát': ['op lat', 'gach men', 'lat nen', 'gach op'],
+  'Cửa & lan can': ['cua', 'lan can', 'khung nhom', 'kinh'],
+  'Nội thất': ['noi that', 'giuong', 'ban ghe', 'nem', 'rem', 'sofa', 'tu quan ao', 'tu bep'],
+  'Thiết bị & điện lạnh': ['dieu hoa', 'may nuoc nong', 'tivi', 'tu lanh', 'may giat', 'thiet bi', 'may lanh'],
+  'Cảnh quan sân vườn': ['canh quan', 'san vuon', 'cay xanh', 'cay'],
+  'Đường nội bộ': ['duong noi bo', 'duong'],
+  'Điện & nước chung': ['dien chung', 'nuoc chung', 'tru dien', 'tram bien ap'],
+  'Cổng & hàng rào': ['cong chinh', 'hang rao', 'cong rao'],
+  'Chi phí chung & khác': ['thiet ke', 'giay phep', 'tu van', 'chi phi chung']
+};
+const CAPEX_KW = { 'thau': 3, 'cong trinh': 3, 'xi mang': 3, 'thep': 3, 'be tong': 3, 'nghiem thu': 3, 'thi cong': 3, 'mong': 3, 'xay': 2, 'gach': 2, 'tam ung': 2, 'ung truoc': 2, 'ung': 1 };
+const CONTRACTORS = [
+  { id: 'c1', name: 'Thầu Hùng (điện)', keys: ['thau dien', 'hung'] },
+  { id: 'c2', name: 'Anh Tâm (xây thô)', keys: ['anh tam', 'thau xay', 'thau tho'] },
+  { id: 'c3', name: 'Cô Lan (nội thất)', keys: ['co lan', 'noi that'] },
+  { id: 'c4', name: 'Cty Cây Xanh', keys: ['cay xanh', 'canh quan'] },
+  { id: 'c5', name: 'Thợ Bình (nước)', keys: ['tho binh', 'thau nuoc', 'tho nuoc'] },
+  { id: 'c6', name: 'Thợ Hải (sơn)', keys: ['tho son', 'thau son'] }
+];
+const WP_CONTRACTOR = { 'Điện': 'c1', 'Nhân công phần thô': 'c2', 'Nội thất': 'c3', 'Cảnh quan sân vườn': 'c4', 'Cấp thoát nước': 'c5', 'Sơn & bả': 'c6' };
+const LIFE = { operating: 'Vận hành', building: 'Đang xây', planning: 'Lên kế hoạch' };
+const PROJ_TYPE = { new_build: 'Xây mới', renovation: 'Cải tạo', shared: 'Hạ tầng chung' };
+
+/* =====================================================================
+   Dữ liệu mẫu
+   ===================================================================== */
+function buildSeed() {
+  const rnd = mulberry(20260915), today = todayStr();
+  const st = { version: 1, seq: 1000, settings: { tOpex: 1000, tCapex: 1000000, posFail: false, theme: 'auto', banner: true }, properties: [], projects: [], wps: [], tx: [], receipts: {}, pos: {}, posMeta: { lastOk: Date.now(), err: false }, audit: [] };
+  const P = [['H01', 'Hoa Sen', 'operating'], ['H02', 'Trúc Xanh', 'operating'], ['H03', 'Mây Núi', 'operating'], ['H04', 'Suối Reo', 'operating'], ['H05', 'Đồi Chè', 'building'], ['H06', 'Nắng Sớm', 'building'], ['H07', 'Gió Biển', 'building'], ['H08', 'Cánh Đồng', 'building'], ['H09', 'Lá Cọ', 'planning'], ['H10', 'Sương Mai', 'planning'], ['CHUNG', 'Hạ tầng chung', 'building']];
+  P.forEach(p => st.properties.push({ id: p[0], code: p[0], name: p[1], lifecycle: p[2], shared: p[0] === 'CHUNG' }));
+  const PR = [['PR01', 'H01', 'Cải tạo khu bếp & sân', 'renovation', 180e6, .6, TPL_REN], ['PR05', 'H05', 'Xây mới Đồi Chè', 'new_build', 2.2e9, .55, TPL_NEW], ['PR06', 'H06', 'Xây mới Nắng Sớm', 'new_build', 1.9e9, .35, TPL_NEW],
+    ['PR07', 'H07', 'Xây mới Gió Biển', 'new_build', 2.4e9, .8, TPL_NEW], ['PR08', 'H08', 'Xây mới Cánh Đồng', 'new_build', 2.0e9, .93, TPL_NEW], ['PR09', 'H09', 'Xây mới Lá Cọ', 'new_build', 1.8e9, .03, TPL_NEW],
+    ['PR10', 'H10', 'Xây mới Sương Mai', 'new_build', 1.8e9, 0, TPL_NEW], ['PRC', 'CHUNG', 'Hạ tầng khu nghỉ dưỡng', 'shared', 600e6, .4, TPL_SHARED]];
+  const over = { 'PR08|Cảnh quan sân vườn': 1.08, 'PR07|Điện': .93, 'PR08|Nội thất': .97, 'PR09|Chi phí chung & khác': .55 };
+  const DESC = { 'San lấp & móng': ['San lấp mặt bằng', 'Ép cọc', 'Đổ móng'], 'Vật tư phần thô': ['Mua xi măng', 'Mua thép', 'Cát đá gạch'], 'Nhân công phần thô': ['Ứng thầu xây', 'Thanh toán đợt thầu thô', 'Công nhật'], 'Điện': ['Ứng thầu điện', 'Mua dây điện, ống luồn'], 'Cấp thoát nước': ['Ống nước và bể phốt', 'Thợ nước'], 'Sơn & bả': ['Bả matit', 'Sơn nước'], 'Ốp lát': ['Gạch men ốp lát', 'Công thợ ốp lát'], 'Cửa & lan can': ['Cửa nhôm kính', 'Lan can'], 'Nội thất': ['Giường tủ', 'Bàn ghế'], 'Thiết bị & điện lạnh': ['Điều hòa', 'Máy nước nóng'], 'Cảnh quan sân vườn': ['Cây xanh', 'Lát sân'], 'Đường nội bộ': ['Đổ đường nội bộ'], 'Điện & nước chung': ['Kéo điện nước chung'], 'Cổng & hàng rào': ['Cổng chính', 'Hàng rào'], 'Chi phí chung & khác': ['Thiết kế', 'Giấy phép', 'Chi phí chung'] };
+  const uid = () => 't' + (st.seq++);
+  PR.forEach(pr => {
+    st.projects.push({ id: pr[0], propertyId: pr[1], name: pr[2], type: pr[3], budget: pr[4], status: 'active' });
+    const tpl = pr[6], n = tpl.length;
+    tpl.forEach((w, i) => {
+      const wp = { id: pr[0] + '-' + i, projectId: pr[0], group: w[0], name: w[1], budget: Math.round(pr[4] * w[2] / 100 / 1e5) * 1e5, sort: i };
+      st.wps.push(wp);
+      const p = pr[5], q = n > 1 ? i / (n - 1) : 0;
+      let frac = clamp((p - q * .85) / .25, 0, 1) * (.88 + rnd() * .12);
+      if (w[1] === 'Chi phí chung & khác') frac = p === 0 ? 0 : Math.min(1, .3 + p);
+      const k = pr[0] + '|' + w[1]; if (over[k] != null) frac = over[k];
+      const target = Math.round(wp.budget * frac / 1e5) * 1e5; if (target <= 0) return;
+      const parts = target > 150e6 ? 4 : target > 30e6 ? 3 : 2; const ws = Array.from({ length: parts }, () => .5 + rnd()); const sw = ws.reduce((a, b) => a + b, 0);
+      let left = target; const base = 78 - q * 74;
+      for (let j = 0; j < parts; j++) {
+        const amt = j === parts - 1 ? left : Math.round(target * ws[j] / sw / 1e5) * 1e5; left -= amt; if (amt <= 0) continue;
+        const off = Math.max(j === parts - 1 && k === 'PR08|Cảnh quan sân vườn' ? 2 : 1, Math.round(base * (1 - j * .28) + rnd() * 5)); const date = addDays(today, -off);
+        const ds = DESC[w[1]] || ['Chi phí']; const desc = ds[Math.floor(rnd() * ds.length)];
+        const src = rnd() < .5 ? 'manual' : 'voice';
+        const t = { id: uid(), propertyId: pr[1], type: 'expense', costType: 'capex', amount: amt, categoryId: null, projectId: pr[0], wpId: wp.id, contractorId: WP_CONTRACTOR[w[1]] || null, date, note: desc, source: src, status: 'confirmed', confidence: 1, receiptId: null, voiceText: src === 'voice' ? (desc.toLowerCase() + ' ' + short(amt).replace('tr', 'triệu').replace('k', ' nghìn') + ' nhà ' + parseInt(String(pr[1]).replace(/\D/g, '') || 0)) : '', allocations: null, flags: [], createdAt: Date.parse(date + 'T09:00:00') };
+        if (k === 'PR08|Cảnh quan sân vườn' && j === parts - 1) t.flags.push({ type: 'over_budget', wpId: wp.id, pct: 108, reviewed: false });
+        st.tx.push(t);
+      }
+    });
+  });
+  const ops = ['H01', 'H02', 'H03', 'H04'];
+  const rr = (a, b) => Math.round((a + rnd() * (b - a)) / 10000) * 10000;
+  const mk = (pid, off, cat, amt, note, src) => st.tx.push({ id: uid(), propertyId: pid, type: cat.indexOf('i_') === 0 ? 'income' : 'expense', costType: 'opex', amount: amt, categoryId: cat, projectId: null, wpId: null, contractorId: null, date: addDays(today, -off), note, source: src || (rnd() < .5 ? 'voice' : 'manual'), status: 'confirmed', confidence: 1, receiptId: null, voiceText: '', allocations: null, flags: [], createdAt: Date.parse(addDays(today, -off) + 'T10:00:00') });
+  ops.forEach(pid => {
+    const hh = hash(pid) % 3;
+    for (let d = 0; d < 28; d++) {
+      if (d % 3 === hh) mk(pid, d, 'giat', rr(300e3, 900e3), 'Giặt ga, khăn');
+      if (rnd() < .33) mk(pid, d, 'vesinh', rr(150e3, 400e3), 'Dọn phòng sau khách');
+      if (rnd() < .28) mk(pid, d, 'vattu', rr(80e3, 600e3), 'Mua đồ dùng phòng');
+      if (rnd() < .09) mk(pid, d, 'sua', rr(50e3, 1.5e6), 'Gọi thợ sửa');
+      if (d % 5 === 0) mk(pid, d, 'hoahong', rr(500e3, 2e6), 'Hoa hồng Booking/Airbnb');
+      if (rnd() < .04) mk(pid, d, 'tiep', rr(300e3, 700e3), 'Tiếp khách');
+    }
+    mk(pid, 12, 'dien', rr(1.1e6, 2.2e6), 'Tiền điện tháng'); mk(pid, 14, 'nuoc', rr(280e3, 520e3), 'Tiền nước'); mk(pid, 20, 'net', 250e3, 'Internet'); mk(pid, 3, 'luong', 6.5e6, 'Lương nhân viên');
+  });
+  mk('H04', 6, 'i_coc', 2e6, 'Khách đặt cọc 2 đêm', 'manual'); mk('H02', 9, 'i_phu', 450e3, 'Thuê xe máy, BBQ', 'manual');
+  st.tx.push({ id: uid(), propertyId: 'H03', type: 'expense', costType: 'opex', amount: 50000, categoryId: 'sua', projectId: null, wpId: null, contractorId: null, date: today, note: '50T gọi thợ nhà số 3', source: 'voice', status: 'confirmed', confidence: .9, receiptId: null, voiceText: '50T gọi thợ nhà số 3', allocations: null, flags: [], createdAt: Date.now() - 36e5 });
+  st.tx.push({ id: uid(), propertyId: null, type: 'expense', costType: 'opex', amount: 1200000, categoryId: 'dien', projectId: null, wpId: null, contractorId: null, date: today, note: 'tiền điện 1 triệu 2', source: 'voice', status: 'draft', confidence: .6, receiptId: null, voiceText: 'tiền điện 1 triệu 2', allocations: null, flags: [], createdAt: Date.now() - 18e5, conf: { amount: .95, property: 0, category: .8 } });
+  st.tx.push({ id: uid(), propertyId: null, type: 'expense', costType: 'opex', amount: 385000, categoryId: 'vattu', projectId: null, wpId: null, contractorId: null, date: addDays(today, -1), note: 'Siêu thị Co.op (ảnh mờ)', source: 'receipt', status: 'draft', confidence: .52, receiptId: null, voiceText: '', allocations: null, flags: [], createdAt: Date.now() - 9e7, conf: { amount: .5, property: 0, category: .6 } });
+  return st;
+}
+
+/* =====================================================================
+   Trạng thái & lưu trữ
+   ===================================================================== */
+const KEY = 'hs-ledger-v1', IKEY = 'hs-ledger-img-v1';
+let S, IMG = {}, rev = 0;
+let UI = { tab: 'home', homeTab: 'ops', range: 'today', ledger: { prop: '', type: 'all', range: '7', q: '' }, openWp: {}, posBusy: false };
+let OV = [], ED = null, PH = null, VC = { listening: false, text: '', err: '', rec: null };
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bỏ qua khi hết dung lượng */ } }
+function saveImg() { try { localStorage.setItem(IKEY, JSON.stringify(IMG)); } catch (e) { /* ảnh chỉ giữ trong bộ nhớ */ } }
+function mutate() { rev++; save(); }
+function load() {
+  try { const j = localStorage.getItem(KEY); if (j) S = JSON.parse(j); } catch (e) { S = null; }
+  if (!S || S.version !== 1) S = buildSeed();
+  try { const k = localStorage.getItem(IKEY); if (k) IMG = JSON.parse(k); } catch (e) { IMG = {}; }
+  ensurePos();
+  applyTheme();
+}
+const uid = () => 't' + (S.seq++);
+const prop = id => S.properties.find(p => p.id === id);
+const propName = id => { const p = prop(id); return p ? (p.shared ? p.name : p.code + ' ' + p.name) : 'Chưa chọn homestay'; };
+const activeProject = (id, st) => (st || S).projects.find(p => p.propertyId === id && p.status === 'active');
+const wpsOf = (projectId, st) => (st || S).wps.filter(w => w.projectId === projectId);
+function applyTheme() { const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+function audit(txId, action, detail) { S.audit.unshift({ id: S.audit.length + 1, txId, at: Date.now(), action, detail: detail || '' }); if (S.audit.length > 400) S.audit.length = 400; }
+
+/* Doanh thu POS (mock) */
+function posFull(code, date) { const d = parseYmd(date).getDay(); const base = 2200000 + hash(code) % 2800000; const f = [1.3, .8, .8, .85, .9, 1.25, 1.5][d]; const noise = .9 + (hash(code + date) % 200) / 1000; return Math.round(base * f * noise / 10000) * 10000; }
+function posNow(code, date) { const full = posFull(code, date); if (date !== todayStr()) return full; const n = new Date(), h = n.getHours() + n.getMinutes() / 60; return Math.round(full * clamp((h - 6) / 15, .12, 1) / 10000) * 10000; }
+function ensurePos() {
+  const t = todayStr();
+  S.properties.filter(p => p.lifecycle === 'operating').forEach(p => {
+    for (let i = 0; i <= 30; i++) { const d = addDays(t, -i); S.pos[d] = S.pos[d] || {}; if (!S.pos[d][p.id]) S.pos[d][p.id] = { gross: posNow(p.code, d), syncedAt: i === 0 ? Date.now() : Date.parse(d + 'T23:30:00') }; }
+  });
+}
+const PosAdapter = {
+  async getDailyRevenue(p, date) {
+    await delay(650 + Math.random() * 500);
+    if (S.settings.posFail) throw new Error('POS không phản hồi (timeout)');
+    const prev = (S.pos[date] && S.pos[date][p.id]) ? S.pos[date][p.id].gross : 0;
+    return { gross: Math.max(prev, posNow(p.code, date)) + (Math.random() < .5 ? 0 : Math.round(Math.random() * 8) * 10000), syncedAt: Date.now() };
+  }
+};
+async function syncPos() {
+  if (UI.posBusy) return; UI.posBusy = true; renderApp();
+  const t = todayStr(); let failed = false;
+  for (const p of S.properties.filter(p => p.lifecycle === 'operating')) {
+    try { const r = await PosAdapter.getDailyRevenue(p, t); S.pos[t] = S.pos[t] || {}; S.pos[t][p.id] = r; } catch (e) { failed = true; }
+  }
+  S.posMeta = failed ? { lastOk: S.posMeta.lastOk, err: true } : { lastOk: Date.now(), err: false };
+  UI.posBusy = false; mutate(); renderApp();
+  toast(failed ? 'Không kết nối được POS. Giữ số cũ.' : 'Đã cập nhật doanh thu POS');
+}
+
+/* =====================================================================
+   Tính toán (chi phí, ngân sách, tổng hợp)
+   ===================================================================== */
+function allocs(t) { return (t.allocations && t.allocations.length) ? t.allocations : [{ propertyId: t.propertyId, share: t.amount }]; }
+function capexLines(t, st) {
+  st = st || S;
+  return allocs(t).map(a => {
+    const pr = activeProject(a.propertyId, st); if (!pr) return null;
+    const orig = st.wps.find(w => w.id === t.wpId);
+    let wp = (a.propertyId === t.propertyId) ? orig : null;
+    if (!wp || wp.projectId !== pr.id) wp = st.wps.find(w => w.projectId === pr.id && orig && w.name === orig.name) || st.wps.find(w => w.projectId === pr.id && w.name === 'Chi phí chung & khác');
+    return wp ? { propertyId: a.propertyId, projectId: pr.id, wpId: wp.id, amount: a.share } : null;
+  }).filter(Boolean);
+}
+let _sm = { rev: -1, map: {} };
+function spentMap() {
+  if (_sm.rev === rev) return _sm.map; const m = {};
+  S.tx.forEach(t => { if (t.status !== 'confirmed' || t.type !== 'expense' || t.costType !== 'capex') return; capexLines(t).forEach(l => { m[l.wpId] = (m[l.wpId] || 0) + l.amount; }); });
+  _sm = { rev, map: m }; return m;
+}
+function projStats(pr) { const m = spentMap(), ws = wpsOf(pr.id); const spent = ws.reduce((a, w) => a + (m[w.id] || 0), 0); const budget = ws.reduce((a, w) => a + w.budget, 0) || pr.budget; return { budget, spent, left: budget - spent, pct: budget ? spent / budget : 0, over: ws.filter(w => (m[w.id] || 0) > w.budget).length, near: ws.filter(w => { const x = (m[w.id] || 0) / w.budget; return x >= .9 && x <= 1; }).length }; }
+function agg(from, to) {
+  const by = {}; const e = id => by[id] || (by[id] = { income: 0, opex: 0, capex: 0, pos: 0 });
+  Object.keys(S.pos).forEach(d => { if (d >= from && d <= to) Object.keys(S.pos[d]).forEach(id => { e(id).income += S.pos[d][id].gross; e(id).pos += S.pos[d][id].gross; }); });
+  S.tx.forEach(t => {
+    if (t.status !== 'confirmed' || t.date < from || t.date > to) return;
+    if (t.type === 'income') allocs(t).forEach(a => { if (a.propertyId) e(a.propertyId).income += a.share; });
+    else if (t.costType === 'opex') allocs(t).forEach(a => { if (a.propertyId) e(a.propertyId).opex += a.share; });
+    else capexLines(t).forEach(l => { e(l.propertyId).capex += l.amount; });
+  });
+  return by;
+}
+function rangeDates() { const t = todayStr(); if (UI.range === 'today') return [t, t]; return [addDays(t, UI.range === '7' ? -6 : -29), t]; }
+const median = a => { const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
+
+/* =====================================================================
+   Parser giọng nói tiếng Việt
+   ===================================================================== */
+const DW = { khong: 0, mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9, lam: 5 };
+const WORDSET = new Set(Object.keys(DW).concat(['muoi', 'tram', 'linh', 'le']));
+const WORDNUM = { mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9, muoi: 10 };
+const UF = { k: 1e3, nghin: 1e3, ngan: 1e3, tr: 1e6, trieu: 1e6, cu: 1e6, ty: 1e9, ti: 1e9, t: 'T' };
+const QTY = new Set(['cai', 'bao', 'nguoi', 'thang', 'ngay', 'lan', 'chiec', 'bo', 'cay', 'dem', 'phong', 'm2', 'kg', 'met', 'tam', 'cuon', 'thung']);
+
+function wordsToInt(seq) {
+  let total = 0, digit = null;
+  for (const t of seq) {
+    if (t === 'muoi') { total += (digit == null ? 1 : digit) * 10; digit = null; }
+    else if (t === 'tram') { total += (digit == null ? 1 : digit) * 100; digit = null; }
+    else if (t === 'linh' || t === 'le') { /* bỏ qua */ }
+    else if (t in DW) digit = DW[t];
+  }
+  if (digit != null) total += digit; return total;
+}
+function numTok(t) {
+  const m = t.match(/^(\d+(?:[.,]\d+)*)(k|t|tr|cu|ty|ti|trieu|nghin|ngan)?$/); if (!m) return null;
+  const ns = m[1]; let v;
+  if (/^\d{1,3}(\.\d{3})+$/.test(ns)) v = parseInt(ns.replace(/\./g, ''), 10);
+  else if (/^\d{1,3}(,\d{3})+$/.test(ns)) v = parseInt(ns.replace(/,/g, ''), 10);
+  else v = parseFloat(ns.replace(',', '.'));
+  if (isNaN(v)) return null;
+  return { v, suf: m[2] || null, len: ns.replace(/\D/g, '').length };
+}
+function readNum(tk, i, trailing) {
+  const t = tk[i]; if (t === undefined) return null;
+  const n = numTok(t); if (n) return { v: n.v, suf: n.suf, digits: n.len, end: i + 1, word: false, tram: false };
+  if (WORDSET.has(t) && t !== 'lam') {
+    let j = i; const seq = [];
+    while (j < tk.length) { const w = tk[j]; if (!WORDSET.has(w)) break; if (w === 'lam' && seq[seq.length - 1] !== 'muoi') break; seq.push(w); j++; }
+    const big = seq.indexOf('tram') >= 0 || seq.indexOf('muoi') >= 0;
+    const nextU = UF[tk[j]] !== undefined && tk[j] !== 't';
+    if (!(big || nextU || trailing)) return null;
+    const v = wordsToInt(seq); return { v, suf: null, digits: String(v).length, end: j, word: true, tram: seq.indexOf('tram') >= 0 };
+  }
+  return null;
+}
+function findAmounts(tk) {
+  const res = []; let i = 0;
+  while (i < tk.length) {
+    const a = readNum(tk, i, false); if (!a) { i++; continue; }
+    let j = a.end, unit = null, val = a.v, explicit = false, amb = false;
+    const u = tk[j];
+    if (a.suf && a.suf !== 't') { unit = UF[a.suf]; val = a.v * unit; explicit = true; }
+    else if (a.suf === 't') amb = true;
+    else if (UF[u] !== undefined) { if (u === 't') { amb = true; j++; } else { unit = UF[u]; val = a.v * unit; explicit = true; j++; } }
+    if (unit) {
+      let g = 0;
+      while (g++ < 3) {
+        if (tk[j] === 'ruoi') { val += unit / 2; j++; break; }
+        const b = readNum(tk, j, true); if (!b) break;
+        if (QTY.has(tk[b.end])) break;
+        const u2 = (b.suf && b.suf !== 't') ? UF[b.suf] : ((UF[tk[b.end]] !== undefined && tk[b.end] !== 't') ? UF[tk[b.end]] : null);
+        if (u2) { if (u2 < unit) { val += b.v * u2; unit = u2; j = b.suf ? b.end : b.end + 1; continue; } break; }
+        if (b.v < 1000 && !b.suf) { val += b.v * unit / Math.pow(10, String(Math.floor(b.v)).length); j = b.end; }
+        break;
+      }
+    } else if (!amb) {
+      if (!a.word && a.v >= 1000) { explicit = true; }
+      else { amb = true; if (a.word && a.tram && tk[j] === 'ruoi') { val += 50; j++; } }
+    }
+    res.push({ val, explicit, ambiguous: amb && !explicit, start: i, end: j }); i = Math.max(j, i + 1);
+  }
+  return res;
+}
+function pickAmount(tk) {
+  const r = findAmounts(tk); if (!r.length) return null;
+  const ex = r.filter(x => x.explicit); if (ex.length) return ex.reduce((a, b) => b.val > a.val ? b : a);
+  return r.reduce((a, b) => b.val > a.val ? b : a);
+}
+const hasKw = (s, kw) => (' ' + s + ' ').indexOf(' ' + kw + ' ') >= 0;
+function bestCat(s, type) {
+  let best = null;
+  CATS.filter(c => c.type === type).forEach(c => c.kw.forEach(raw => { const strong = raw[0] === '!', k = strong ? raw.slice(1) : raw; if (hasKw(s, k) && (!best || k.length > best.len)) best = { cat: c, len: k.length, strong }; }));
+  return best;
+}
+function bestWpName(s) {
+  let best = null;
+  Object.keys(WP_KW).forEach(n => WP_KW[n].forEach(k => { if (hasKw(s, k) && (!best || k.length > best.len)) best = { name: n, len: k.length }; }));
+  return best;
+}
+
+function parseVoice(raw, st) {
+  st = st || S;
+  const today = todayStr();
+  let T = norm(raw).split(' ').map(t => t.replace(/^[.,\/]+|[.,\/]+$/g, '')).filter(Boolean);
+  const findSeq = seq => { outer: for (let i = 0; i <= T.length - seq.length; i++) { for (let j = 0; j < seq.length; j++) if (T[i + j] !== seq[j]) continue outer; return i; } return -1; };
+  const cut = (i, n) => T.splice(i, n);
+  /* ngày */
+  let date = today, k;
+  if ((k = findSeq(['hom', 'qua'])) >= 0) { date = addDays(today, -1); cut(k, 2); }
+  else if ((k = findSeq(['hom', 'kia'])) >= 0) { date = addDays(today, -2); cut(k, 2); }
+  else if ((k = findSeq(['hom', 'nay'])) >= 0) { cut(k, 2); }
+  else if ((k = T.indexOf('ngay')) >= 0 && T[k + 1] && /^\d{1,2}(\/\d{1,2})?$/.test(T[k + 1])) {
+    const p = T[k + 1].split('/').map(Number), n = new Date(); let y = n.getFullYear(), m = p[1] || (n.getMonth() + 1);
+    let cand = y + '-' + pad(m) + '-' + pad(p[0]); if (cand > today) { m--; if (m < 1) { m = 12; y--; } cand = y + '-' + pad(m) + '-' + pad(p[0]); }
+    date = cand; cut(k, 2);
+  }
+  /* homestay */
+  let pr = null;
+  for (let i = 0; i < T.length && !pr; i++) {
+    if (['nha', 'homestay', 'can', 'villa'].indexOf(T[i]) < 0) continue;
+    let j = i + 1; if (T[j] === 'so') j++;
+    const tok = T[j]; let num = null;
+    if (tok && /^\d{1,2}$/.test(tok)) num = +tok; else if (tok && WORDNUM[tok]) num = WORDNUM[tok];
+    const nx = T[j + 1];
+    if (num && !(nx && (UF[nx] !== undefined || nx === 'tram' || nx === 'muoi'))) { const p = st.properties.find(p => p.code === 'H' + pad(num)); if (p) { pr = p; cut(i, j - i + 1); } }
+  }
+  if (!pr) for (const p of st.properties) { if (p.shared) continue; const seq = norm(p.name).split(' '); const i = findSeq(seq); if (i >= 0) { pr = p; cut(i, seq.length); break; } }
+  if (!pr) { const shared = st.properties.find(p => p.shared); for (const seq of [['khu', 'chung'], ['ha', 'tang'], ['ca', 'khu']]) { const i = findSeq(seq); if (i >= 0 && shared) { pr = shared; cut(i, seq.length); break; } } }
+  const s = T.join(' ');
+  /* thu / chi */
+  const isIncome = INCOME_KW.some(w => hasKw(s, w));
+  const type = isIncome ? 'income' : 'expense';
+  /* loại chi phí */
+  const cat = bestCat(s, type);
+  const wpGuess = bestWpName(s);
+  let capexScore = 0; Object.keys(CAPEX_KW).forEach(w => { if (hasKw(s, w)) capexScore += CAPEX_KW[w]; }); if (wpGuess) capexScore += 1;
+  const opexScore = cat ? (cat.strong ? 3 : 1) : 0;
+  const project = pr ? activeProject(pr.id, st) : null;
+  let costType, ctConf;
+  if (isIncome) { costType = 'opex'; ctConf = .9; }
+  else if (pr && !project) { costType = 'opex'; ctConf = .6; }
+  else if (capexScore > opexScore) { costType = 'capex'; ctConf = .9; }
+  else if (opexScore > capexScore) { costType = 'opex'; ctConf = .9; }
+  else { costType = (pr && project && pr.lifecycle !== 'operating') ? 'capex' : 'opex'; ctConf = .6; }
+  /* hạng mục */
+  let categoryId = null, wpId = null, catName = null, hint = null;
+  if (costType === 'opex') { if (cat) { categoryId = cat.cat.id; catName = cat.cat.name; } else if (isIncome) { categoryId = 'i_khac'; catName = 'Thu khác'; } }
+  else if (wpGuess) { hint = { wpName: wpGuess.name }; const w = project ? wpsOf(project.id, st).find(w => w.name === wpGuess.name) : null; if (w) { wpId = w.id; catName = w.name; } }
+  /* nhà thầu */
+  let contractorId = null;
+  if (costType === 'capex') { let bl = 0; CONTRACTORS.forEach(c => c.keys.forEach(kw => { if (hasKw(s, kw) && kw.length > bl) { bl = kw.length; contractorId = c.id; } })); }
+  /* số tiền */
+  const cand = pickAmount(T); let amount = 0, amb = null;
+  const tUnit = costType === 'capex' ? st.settings.tCapex : st.settings.tOpex;
+  if (cand) { if (cand.explicit) amount = Math.round(cand.val); else { amount = Math.round(cand.val * tUnit); amb = { base: cand.val }; } }
+  return {
+    raw, type, costType, propertyId: pr ? pr.id : null, categoryId, wpId, contractorId, catName, hint, date, amount, amb,
+    note: raw.trim().charAt(0).toUpperCase() + raw.trim().slice(1),
+    conf: { amount: cand ? (amb ? .6 : .95) : 0, property: pr ? .95 : 0, category: (categoryId || wpId) ? .8 : 0, costType: ctConf }
+  };
+}
+
+/* Bộ test parser */
+const TESTS = [
+  { t: '50T gọi thợ nhà số 3', amount: 50000, cost: 'opex', prop: 'H03', cat: 'Sửa chữa & thợ', amb: true },
+  { t: 'tiền điện homestay Hoa Sen 1 triệu 2', amount: 1200000, cost: 'opex', prop: 'H01', cat: 'Điện' },
+  { t: 'mua vật tư 350 nghìn nhà 2', amount: 350000, cost: 'opex', prop: 'H02', cat: 'Vật tư & đồ dùng' },
+  { t: 'ứng 50 triệu cho thầu điện nhà 5', amount: 50000000, cost: 'capex', prop: 'H05', cat: 'Điện' },
+  { t: 'mua xi măng 12 triệu cho công trình Hoa Sen', amount: 12000000, cost: 'capex', prop: 'H01', cat: 'Vật tư phần thô' },
+  { t: 'ứng 50T cho thầu điện nhà 6', amount: 50000000, cost: 'capex', prop: 'H06', cat: 'Điện', amb: true },
+  { t: 'hai trăm rưỡi tiền nước nhà 4', amount: 250000, cost: 'opex', prop: 'H04', cat: 'Nước', amb: true },
+  { t: 'giặt ủi khăn ga 800k nhà số 1', amount: 800000, cost: 'opex', prop: 'H01', cat: 'Giặt ủi & khăn ga' },
+  { t: 'trả lương nhân viên 6 triệu 5 nhà 3', amount: 6500000, cost: 'opex', prop: 'H03', cat: 'Lương & nhân sự' },
+  { t: 'vệ sinh phòng 300T homestay 2', amount: 300000, cost: 'opex', prop: 'H02', cat: 'Vệ sinh', amb: true },
+  { t: 'thanh toán đợt 2 thầu xây nhà 7 hai trăm triệu', amount: 200000000, cost: 'capex', prop: 'H07', cat: 'Nhân công phần thô' },
+  { t: 'mua sơn 3 triệu 8 nhà số 8', amount: 3800000, cost: 'capex', prop: 'H08', cat: 'Sơn & bả' },
+  { t: 'tiền internet 250 nghìn nhà 4', amount: 250000, cost: 'opex', prop: 'H04', cat: 'Internet & TV' },
+  { t: 'mua giường tủ 15 triệu cho nhà 8', amount: 15000000, cost: 'capex', prop: 'H08', cat: 'Nội thất' },
+  { t: 'điều hòa 9 triệu nhà 7', amount: 9000000, cost: 'capex', prop: 'H07', cat: 'Thiết bị & điện lạnh' },
+  { t: 'hoa hồng booking 1 triệu 8 nhà 1', amount: 1800000, cost: 'opex', prop: 'H01', cat: 'Hoa hồng OTA' },
+  { t: 'hôm qua gọi thợ sửa vòi nước 150k nhà 2', amount: 150000, cost: 'opex', prop: 'H02', cat: 'Sửa chữa & thợ', date: -1 },
+  { t: 'mua cây cảnh quan 4 triệu nhà 6', amount: 4000000, cost: 'capex', prop: 'H06', cat: 'Cảnh quan sân vườn' },
+  { t: 'ăn sáng tiếp khách 450 nghìn nhà 3', amount: 450000, cost: 'opex', prop: 'H03', cat: 'Ăn uống & tiếp khách' },
+  { t: 'sửa mái 2 triệu rưỡi nhà số 3', amount: 2500000, cost: 'opex', prop: 'H03', cat: 'Sửa chữa & thợ' },
+  { t: 'khách trả tiền cọc 2 triệu nhà 4', amount: 2000000, type: 'income', prop: 'H04', cat: 'Tiền cọc' },
+  { t: 'tiền điện 1.250.000 nhà 2', amount: 1250000, cost: 'opex', prop: 'H02', cat: 'Điện' },
+  { t: 'chi 30 củ cho thầu thô nhà 7', amount: 30000000, cost: 'capex', prop: 'H07', cat: 'Nhân công phần thô' },
+  { t: 'mua thép 45 triệu nhà 5', amount: 45000000, cost: 'capex', prop: 'H05', cat: 'Vật tư phần thô' },
+  { t: 'một triệu rưỡi tiền nước nhà 1', amount: 1500000, cost: 'opex', prop: 'H01', cat: 'Nước' },
+  { t: 'ba trăm nghìn mua giấy vệ sinh nhà 2', amount: 300000, cost: 'opex', prop: 'H02', cat: 'Vật tư & đồ dùng' },
+  { t: 'ứng trước 20 triệu cho thợ ốp lát nhà 6', amount: 20000000, cost: 'capex', prop: 'H06', cat: 'Ốp lát' },
+  { t: 'thiết kế nhà 9 năm mươi triệu', amount: 50000000, cost: 'capex', prop: 'H09', cat: 'Chi phí chung & khác' },
+  { t: 'đổ đường nội bộ khu chung 80 triệu', amount: 80000000, cost: 'capex', prop: 'CHUNG', cat: 'Đường nội bộ' },
+  { t: 'tiền wifi 200k', amount: 200000, cost: 'opex', prop: null, cat: 'Internet & TV' },
+  { t: 'mua dầu gội xà phòng 520k nhà 4', amount: 520000, cost: 'opex', prop: 'H04', cat: 'Vật tư & đồ dùng' },
+  { t: 'hôm kia trả tiền điện 2 triệu 1 nhà 3', amount: 2100000, cost: 'opex', prop: 'H03', cat: 'Điện', date: -2 },
+  { t: 'gọi thợ 100T nhà số 5', amount: 100000, cost: 'opex', prop: 'H05', cat: 'Sửa chữa & thợ', amb: true },
+  { t: 'nhân công nhật 1 triệu 2 nhà 8', amount: 1200000, cost: 'capex', prop: 'H08', cat: 'Nhân công phần thô' },
+  { t: 'tiền điện nhà 6 4 triệu', amount: 4000000, cost: 'opex', prop: 'H06', cat: 'Điện' }
+];
+function runTests() {
+  const st = buildSeed(); const stats = { amount: [0, 0], cost: [0, 0], prop: [0, 0], cat: [0, 0], amb: [0, 0], date: [0, 0], type: [0, 0] }; const rows = [];
+  TESTS.forEach(c => {
+    const r = parseVoice(c.t, st), fails = [];
+    const chk = (key, ok, label) => { stats[key][1]++; if (ok) stats[key][0]++; else fails.push(label); };
+    chk('amount', r.amount === c.amount, 'tiền ' + vnd(r.amount) + ' (cần ' + vnd(c.amount) + ')');
+    if (c.cost) chk('cost', r.costType === c.cost, 'loại ' + r.costType);
+    chk('prop', (r.propertyId || null) === c.prop, 'homestay ' + (r.propertyId || 'trống'));
+    if (c.cat) chk('cat', r.catName === c.cat, 'hạng mục ' + (r.catName || 'trống'));
+    if (c.amb != null) chk('amb', !!r.amb === c.amb, 'đơn vị ' + (r.amb ? 'mơ hồ' : 'rõ'));
+    if (c.date != null) chk('date', r.date === addDays(todayStr(), c.date), 'ngày ' + r.date);
+    if (c.type) chk('type', r.type === c.type, 'loại thu/chi ' + r.type);
+    rows.push({ t: c.t, fails, amount: r.amount });
+  });
+  return { stats, rows };
+}
+
+/* =====================================================================
+   Soạn giao dịch (editor)
+   ===================================================================== */
+function newDraft(o) {
+  return Object.assign({ id: null, type: 'expense', costType: 'opex', propertyId: null, categoryId: null, wpId: null, contractorId: null, date: todayStr(), amount: 0, note: '', source: 'manual', voiceText: '', receiptId: null, amb: null, conf: {}, hint: null, status: 'draft', confidence: 1, flags: [], dupOf: null, allocations: null, split: { on: false, mode: 'even', sel: {}, pct: {} }, fresh: true }, o || {});
+}
+function draftFromTx(t) {
+  const d = newDraft(JSON.parse(JSON.stringify(t))); d.fresh = false;
+  if (t.allocations && t.allocations.length) { d.split = { on: true, mode: t.splitMode || 'pct', sel: {}, pct: {} }; t.allocations.forEach(a => { d.split.sel[a.propertyId] = true; d.split.pct[a.propertyId] = +(a.share / t.amount * 100).toFixed(2); }); }
+  else d.split = { on: false, mode: 'even', sel: {}, pct: {} };
+  if (!d.conf) d.conf = {};
+  return d;
+}
+function applyHints(d) {
+  if (d.costType === 'capex' && d.propertyId && d.hint && d.hint.wpName && !d.wpId) { const pr = activeProject(d.propertyId); const w = pr ? wpsOf(pr.id).find(w => w.name === d.hint.wpName) : null; if (w) d.wpId = w.id; }
+  if (d.costType === 'capex' && d.wpId) { const w = S.wps.find(w => w.id === d.wpId); if (w && !d.contractorId && WP_CONTRACTOR[w.name] && d.fresh) d.contractorId = WP_CONTRACTOR[w.name]; }
+}
+function setProperty(d, id) {
+  d.propertyId = id; const pr = activeProject(id);
+  if (d.wpId) { const w = S.wps.find(w => w.id === d.wpId); if (!pr || !w || w.projectId !== pr.id) { const same = pr && w ? wpsOf(pr.id).find(x => x.name === w.name) : null; if (same) d.wpId = same.id; else { d.hint = d.hint || (w ? { wpName: w.name } : null); d.wpId = null; } } }
+  applyHints(d);
+}
+function setCost(d, ct) { d.costType = ct; if (d.amb) d.amount = Math.round(d.amb.base * (ct === 'capex' ? S.settings.tCapex : S.settings.tOpex)); if (ct === 'capex') applyHints(d); }
+function splitShares(d) {
+  if (!d.split.on) return null;
+  const ids = Object.keys(d.split.sel).filter(k => d.split.sel[k]);
+  if (ids.length < 2) return { ids, shares: null, err: 'Chọn ít nhất 2 homestay để chia' };
+  let shares;
+  if (d.split.mode === 'even') shares = ids.map(() => Math.floor(d.amount / ids.length));
+  else { const sum = ids.reduce((a, id) => a + (+d.split.pct[id] || 0), 0); if (Math.abs(sum - 100) > .05) return { ids, shares: null, err: 'Tỷ lệ phải cộng đủ 100% (đang ' + (+sum.toFixed(2)) + '%)' }; shares = ids.map(id => Math.round(d.amount * (+d.split.pct[id] || 0) / 100)); }
+  shares[0] += d.amount - shares.reduce((a, b) => a + b, 0);
+  return { ids, shares, err: null };
+}
+function draftLines(d) {
+  if (d.type !== 'expense' || d.costType !== 'capex') return [];
+  const sh = splitShares(d);
+  const tmp = { propertyId: sh && sh.ids.length ? sh.ids[0] : d.propertyId, wpId: d.wpId, amount: d.amount, allocations: sh && sh.shares ? sh.ids.map((id, i) => ({ propertyId: id, share: sh.shares[i] })) : null };
+  return capexLines(tmp);
+}
+function findDup(d) {
+  if (!d.amount) return null;
+  return S.tx.find(t => t.id !== d.id && t.type === d.type && t.date === d.date && Math.abs(t.amount - d.amount) <= Math.max(1, d.amount * .01) && (!t.propertyId || !d.propertyId || t.propertyId === d.propertyId) && !(d.receiptId && t.receiptId === d.receiptId));
+}
+function validate(d) {
+  const e = [];
+  if (!(d.amount > 0)) e.push('Nhập số tiền');
+  if (d.amb) e.push('Xác nhận đơn vị tiền (nghìn hay triệu)');
+  if (d.split.on) { const sh = splitShares(d); if (sh && sh.err) e.push(sh.err); }
+  else if (!d.propertyId) e.push('Chọn homestay');
+  if (d.type === 'income' || d.costType === 'opex') { if (!d.categoryId) e.push('Chọn hạng mục ' + (d.type === 'income' ? 'thu' : 'chi')); }
+  else {
+    const pids = d.split.on ? Object.keys(d.split.sel).filter(k => d.split.sel[k]) : [d.propertyId];
+    pids.filter(Boolean).forEach(id => { if (!activeProject(id)) e.push(propName(id) + ' chưa có dự án xây dựng. Chuyển sang chi vận hành hoặc chọn homestay khác'); });
+    if (!d.wpId) e.push('Chọn hạng mục thi công');
+  }
+  if (!d.date) e.push('Chọn ngày');
+  return e;
+}
+function warnings(d) {
+  const w = [];
+  if (d.amount > 0 && d.type === 'expense') {
+    if (d.costType === 'opex' && d.amount > 20e6) w.push({ k: 'warn', m: 'Khoản chi vận hành lớn bất thường (' + short(d.amount) + '). Có phải khoản đầu tư xây dựng?' });
+    if (d.costType === 'capex' && d.amount < 200e3) w.push({ k: 'warn', m: 'Khoản đầu tư xây dựng khá nhỏ (' + vnd(d.amount) + '). Kiểm tra lại đơn vị tiền.' });
+    if (d.costType === 'opex' && d.categoryId) {
+      const same = S.tx.filter(t => t.id !== d.id && t.status === 'confirmed' && t.type === 'expense' && t.costType === 'opex' && t.categoryId === d.categoryId).map(t => t.amount);
+      if (same.length >= 3) { const m = median(same); if (m > 0 && d.amount >= m * 5) w.push({ k: 'warn', m: 'Lớn gấp ' + Math.round(d.amount / m) + ' lần thường lệ (trung vị ' + vnd(m) + ').' }); else if (m > 0 && d.amount <= m / 10) w.push({ k: 'warn', m: 'Nhỏ hơn nhiều so với thường lệ (trung vị ' + vnd(m) + ').' }); }
+    }
+    const p = d.propertyId && prop(d.propertyId);
+    if (p && d.costType === 'opex' && p.lifecycle !== 'operating' && !d.split.on) w.push({ k: 'info', m: p.name + ' đang ở giai đoạn “' + LIFE[p.lifecycle] + '”. Chi này tính vào vận hành, không tính vào vốn đầu tư.' });
+    if (d.costType === 'capex') {
+      const m = spentMap(); const own = {};
+      if (d.id) { const ex = S.tx.find(t => t.id === d.id); if (ex && ex.status === 'confirmed' && ex.costType === 'capex' && ex.type === 'expense') capexLines(ex).forEach(l => { own[l.wpId] = (own[l.wpId] || 0) + l.amount; }); }
+      draftLines(d).forEach(l => {
+        const wp = S.wps.find(x => x.id === l.wpId); if (!wp) return;
+        const after = (m[wp.id] || 0) - (own[wp.id] || 0) + l.amount, pct = after / wp.budget;
+        if (pct > 1) w.push({ k: 'err', m: 'Vượt ngân sách “' + wp.name + '” (' + propName(l.propertyId) + '): sẽ đạt ' + Math.round(pct * 100) + '%, vượt ' + vnd(after - wp.budget) + '. Vẫn lưu được, Owner sẽ nhận cảnh báo.' });
+        else if (pct >= .9) w.push({ k: 'warn', m: '“' + wp.name + '” (' + propName(l.propertyId) + ') sẽ đạt ' + Math.round(pct * 100) + '% ngân sách.' });
+      });
+    }
+  }
+  return w;
+}
+function buildTx(d, status) {
+  const sh = splitShares(d); const alloc = sh && sh.shares ? sh.ids.map((id, i) => ({ propertyId: id, share: sh.shares[i] })) : null;
+  const pid = alloc ? alloc[0].propertyId : d.propertyId; const pr = pid ? activeProject(pid) : null;
+  return { id: d.id || uid(), propertyId: pid || null, type: d.type, costType: d.type === 'income' ? 'opex' : d.costType, amount: d.amount, categoryId: (d.type === 'income' || d.costType === 'opex') ? d.categoryId : null, projectId: (d.type === 'expense' && d.costType === 'capex' && pr) ? pr.id : null, wpId: (d.type === 'expense' && d.costType === 'capex') ? d.wpId : null, contractorId: (d.type === 'expense' && d.costType === 'capex') ? d.contractorId : null, date: d.date, note: d.note, source: d.source, status, confidence: d.confidence, receiptId: d.receiptId, voiceText: d.voiceText, allocations: alloc, splitMode: alloc ? d.split.mode : null, flags: d.flags || [], conf: d.conf, amb: d.amb, hint: d.hint, dupOf: d.dupOf, createdAt: d.createdAt || Date.now() };
+}
+function saveDraft(asDraft) {
+  const d = ED; if (!d) return;
+  if (!asDraft) { const e = validate(d); if (e.length) { toast(e[0]); return; } }
+  const status = asDraft ? 'draft' : 'confirmed'; const t = buildTx(d, status); const idx = S.tx.findIndex(x => x.id === t.id);
+  const before = idx >= 0 ? S.tx[idx] : null;
+  if (status === 'confirmed') { t.amb = null; if (t.type === 'expense' && t.costType === 'capex') { t.flags = (t.flags || []).filter(f => f.type !== 'over_budget'); } }
+  if (idx >= 0) S.tx[idx] = t; else S.tx.push(t);
+  rev++; _sm.rev = -1;
+  if (status === 'confirmed' && t.type === 'expense' && t.costType === 'capex') {
+    const m = spentMap(); capexLines(t).forEach(l => { const wp = S.wps.find(w => w.id === l.wpId); if (wp && m[wp.id] > wp.budget) t.flags.push({ type: 'over_budget', wpId: wp.id, pct: Math.round(m[wp.id] / wp.budget * 100), reviewed: false }); });
+  }
+  if (!before) audit(t.id, status === 'confirmed' ? 'Tạo và xác nhận' : 'Lưu vào Inbox', vnd(t.amount));
+  else if (before.status === 'draft' && status === 'confirmed') audit(t.id, 'Xác nhận', vnd(t.amount));
+  else { const ch = []; if (before.amount !== t.amount) ch.push('tiền ' + vnd(before.amount) + ' thành ' + vnd(t.amount)); if (before.propertyId !== t.propertyId) ch.push('homestay ' + (before.propertyId || '—') + ' thành ' + (t.propertyId || '—')); if ((before.wpId || before.categoryId) !== (t.wpId || t.categoryId)) ch.push('đổi hạng mục'); if (before.date !== t.date) ch.push('ngày ' + dmy(before.date) + ' thành ' + dmy(t.date)); audit(t.id, 'Sửa', ch.join('; ') || 'cập nhật ghi chú'); }
+  mutate(); closeAllOv(); renderApp();
+  toast(asDraft ? 'Đã lưu vào Inbox' : (t.flags.some(f => f.type === 'over_budget' && !f.reviewed) ? 'Đã lưu. Vượt ngân sách, đã báo vào Inbox' : 'Đã lưu giao dịch'));
+}
+function deleteTx(id) { const i = S.tx.findIndex(t => t.id === id); if (i < 0) return; const t = S.tx[i]; audit(id, 'Xóa', vnd(t.amount) + ' ' + (t.note || '')); S.tx.splice(i, 1); mutate(); closeAllOv(); renderApp(); toast('Đã xóa giao dịch'); }
+
+/* =====================================================================
+   Màn hình chính
+   ===================================================================== */
+function inboxCount() { return S.tx.filter(t => t.status === 'draft').length + S.tx.filter(t => t.status === 'confirmed' && (t.flags || []).some(f => !f.reviewed)).length; }
+const TITLES = { home: 'Tổng quan', inbox: 'Cần xác nhận', ledger: 'Sổ thu chi', build: 'Xây dựng' };
+
+function renderApp() {
+  const n = new Date();
+  $('#top').innerHTML = '<div style="flex:1;min-width:0"><h1>' + TITLES[UI.tab] + '</h1><div class="sub">10 homestay, ' + DOW[n.getDay()] + ' ' + pad(n.getDate()) + '/' + pad(n.getMonth() + 1) + '</div></div><button class="iconbtn" data-a="openSettings" aria-label="Cài đặt">' + ic('gear') + '</button>';
+  const sc = $('#screen'), keep = sc.scrollTop;
+  sc.innerHTML = ({ home: screenHome, inbox: screenInbox, ledger: screenLedger, build: screenBuild })[UI.tab]();
+  if (sc.dataset.tab === UI.tab) sc.scrollTop = keep; sc.dataset.tab = UI.tab;
+  const c = inboxCount();
+  const tab = (id, icon, label, badge) => '<button class="tab' + (UI.tab === id ? ' on' : '') + '" data-a="nav" data-v="' + id + '" aria-label="' + label + '">' + ic(icon) + '<span>' + label + '</span>' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</button>';
+  $('#nav').innerHTML = tab('home', 'home', 'Tổng quan') + tab('inbox', 'inbox', 'Inbox', c || '') + '<button class="fab" data-a="openCapture" aria-label="Thêm giao dịch">' + ic('plus', 30) + '</button>' + tab('ledger', 'book', 'Sổ') + tab('build', 'build', 'Xây dựng');
+}
+
+/* ----- Tổng quan ----- */
+function barChart(series, o) {
+  const W = 320, H = 110, n = series.length, gw = W / n; const mx = Math.max(1, ...series.map(s => Math.max(s.a || 0, s.b || 0)));
+  let g = '';
+  series.forEach((s, i) => {
+    const x = i * gw, two = s.b != null, bw = two ? gw * .36 : gw * .62;
+    const ha = Math.round((s.a || 0) / mx * H);
+    g += '<rect class="' + (o.single ? 'cp' : 'ci') + '" x="' + (x + (two ? gw * .12 : gw * .19)).toFixed(1) + '" y="' + (H - ha) + '" width="' + bw.toFixed(1) + '" height="' + ha + '" rx="2"/>';
+    if (two) { const hb = Math.round((s.b || 0) / mx * H); g += '<rect class="co" x="' + (x + gw * .12 + bw + 1).toFixed(1) + '" y="' + (H - hb) + '" width="' + bw.toFixed(1) + '" height="' + hb + '" rx="2"/>'; }
+    if (i === 0 || i === n - 1 || i % Math.ceil(n / 4) === 0) g += '<text x="' + (x + gw / 2).toFixed(1) + '" y="' + (H + 12) + '" text-anchor="middle">' + esc(s.l) + '</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 16) + '" role="img" aria-label="' + esc(o.label) + '">' + g + '</svg>';
+}
+function screenHome() {
+  let h = '';
+  if (S.settings.banner) h += '<div class="banner"><div style="flex:1"><b>Bản prototype.</b> Dữ liệu là dữ liệu mẫu, lưu trong trình duyệt. Thử nút <b>+</b> để ghi chi bằng giọng nói, nhập ảnh hôm nay, hoặc xem dự án xây dựng.</div><button data-a="dismissBanner" aria-label="Ẩn">' + ic('x', 18) + '</button></div>';
+  h += '<div class="seg" style="margin:8px 0 4px"><button class="' + (UI.homeTab === 'ops' ? 'on' : '') + '" data-a="homeTab" data-v="ops">Vận hành</button><button class="' + (UI.homeTab === 'capex' ? 'on' : '') + '" data-a="homeTab" data-v="capex">Vốn đầu tư</button></div>';
+  return h + (UI.homeTab === 'ops' ? homeOps() : homeCapex());
+}
+function homeOps() {
+  const [from, to] = rangeDates(); const a = agg(from, to);
+  let inc = 0, exp = 0; Object.keys(a).forEach(k => { inc += a[k].income; exp += a[k].opex; });
+  const profit = inc - exp;
+  let h = '<div class="seg" style="margin:10px 0 0">' + [['today', 'Hôm nay'], ['7', '7 ngày'], ['30', '30 ngày']].map(r => '<button class="' + (UI.range === r[0] ? 'on' : '') + '" data-a="range" data-v="' + r[0] + '">' + r[1] + '</button>').join('') + '</div>';
+  h += '<div class="kpis"><div class="kpi"><div class="l">Thu</div><div class="v num in">' + short(inc) + '</div></div><div class="kpi"><div class="l">Chi vận hành</div><div class="v num out">' + short(exp) + '</div></div><div class="kpi"><div class="l">Lãi</div><div class="v num ' + (profit >= 0 ? 'in' : 'out') + '">' + short(profit) + '</div></div></div>';
+  const t = todayStr(); const posToday = S.pos[t] ? Object.keys(S.pos[t]).reduce((x, k) => x + S.pos[t][k].gross, 0) : 0;
+  h += '<div class="panel"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h3 style="margin:0">Doanh thu POS hôm nay</h3><div class="xs muted">' + (S.posMeta.err ? 'Chưa cập nhật, số cũ lúc ' : 'Cập nhật lúc ') + hhmm(S.posMeta.lastOk) + '</div></div><div class="amt num in" style="font-size:18px">' + vnd(posToday) + '</div><button class="btn sm" data-a="posRefresh" aria-label="Cập nhật POS">' + (UI.posBusy ? '<span class="spin"></span>' : ic('refresh', 18)) + '</button></div>' + (S.posMeta.err ? '<div class="banner err" style="margin:10px 0 0">' + ic('alert', 18) + '<div>POS không phản hồi. Đang giữ số cũ, thử cập nhật lại sau.</div></div>' : '') + '</div>';
+  const ser = []; for (let i = 13; i >= 0; i--) { const d = addDays(t, -i), r = agg(d, d); let x = 0, y = 0; Object.keys(r).forEach(k => { x += r[k].income; y += r[k].opex; }); ser.push({ l: pad(parseYmd(d).getDate()) + '/' + pad(parseYmd(d).getMonth() + 1), a: x, b: y }); }
+  h += '<div class="panel"><h3>14 ngày gần nhất</h3>' + barChart(ser, { label: 'Thu và chi vận hành 14 ngày' }) + '<div class="xs muted" style="margin-top:6px"><span class="in">■</span> Thu <span class="out" style="margin-left:10px">■</span> Chi vận hành</div></div>';
+  const order = { operating: 0, building: 1, planning: 2 };
+  const ps = S.properties.slice().sort((x, y) => order[x.lifecycle] - order[y.lifecycle] || ((a[y.id] ? a[y.id].income - a[y.id].opex : 0) - (a[x.id] ? a[x.id].income - a[x.id].opex : 0)));
+  h += '<div class="sect">Từng homestay</div><div class="panel" style="padding:2px 14px">';
+  ps.forEach(p => {
+    const r = a[p.id] || { income: 0, opex: 0, capex: 0 }, pr = activeProject(p.id), st = pr ? projStats(pr) : null;
+    h += '<button class="row" data-a="gotoProp" data-v="' + p.id + '"><span class="dot ' + p.lifecycle + '"></span><div class="grow"><div class="t">' + esc(p.shared ? p.name : p.code + ' ' + p.name) + '</div><div class="s">' + LIFE[p.lifecycle] + (st ? ', vốn đầu tư ' + Math.round(st.pct * 100) + '% ngân sách' : '') + '</div></div>' +
+      (p.lifecycle === 'operating' ? '<div style="text-align:right"><div class="amt num ' + (r.income - r.opex >= 0 ? 'in' : 'out') + '">' + short(r.income - r.opex) + '</div><div class="xs muted num">thu ' + short(r.income) + ' / chi ' + short(r.opex) + '</div></div>' : (r.opex ? '<div class="amt num out">' + short(r.opex) + '</div>' : '')) + '</button>';
+  });
+  return h + '</div>';
+}
+function homeCapex() {
+  const prs = S.projects.filter(p => p.status === 'active'); let B = 0, Sp = 0; prs.forEach(p => { const s = projStats(p); B += s.budget; Sp += s.spent; });
+  const pct = B ? Sp / B : 0;
+  let h = '<div class="kpis" style="margin-top:14px"><div class="kpi"><div class="l">Ngân sách</div><div class="v num">' + short(B) + '</div></div><div class="kpi"><div class="l">Đã chi</div><div class="v num out">' + short(Sp) + '</div></div><div class="kpi"><div class="l">Còn lại</div><div class="v num in">' + short(B - Sp) + '</div></div></div>';
+  h += '<div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Toàn bộ dự án</h3><b class="num">' + Math.round(pct * 100) + '%</b></div><div class="bar"><i style="width:' + clamp(pct * 100, 0, 100) + '%"></i></div></div>';
+  const t = todayStr(), ser = [];
+  for (let i = 7; i >= 0; i--) { const to = addDays(t, -i * 7), from = addDays(to, -6); let x = 0; S.tx.forEach(tx => { if (tx.status === 'confirmed' && tx.type === 'expense' && tx.costType === 'capex' && tx.date >= from && tx.date <= to) x += tx.amount; }); ser.push({ l: pad(parseYmd(to).getDate()) + '/' + pad(parseYmd(to).getMonth() + 1), a: x }); }
+  h += '<div class="panel"><h3>Chi xây dựng theo tuần (8 tuần)</h3>' + barChart(ser, { single: true, label: 'Chi đầu tư xây dựng theo tuần' }) + '</div>';
+  const m = spentMap(), att = [];
+  S.wps.forEach(w => { const pr = S.projects.find(p => p.id === w.projectId); if (!pr || pr.status !== 'active') return; const x = (m[w.id] || 0) / w.budget; if (x >= .9) att.push({ w, pr, x }); });
+  att.sort((a, b) => b.x - a.x);
+  h += '<div class="sect">Cần chú ý (từ 90% ngân sách)</div>';
+  if (!att.length) h += '<div class="empty"><b>Chưa có hạng mục nào gần hết ngân sách</b>Cảnh báo sẽ hiện ở đây khi một hạng mục đạt 90%.</div>';
+  else { h += '<div class="panel" style="padding:2px 14px">'; att.slice(0, 6).forEach(a => { h += '<button class="row" data-a="openProject" data-v="' + a.pr.id + '"><div class="grow"><div class="t">' + esc(a.w.name) + '</div><div class="s">' + esc(propName(a.pr.propertyId)) + '</div></div><span class="tag ' + (a.x > 1 ? 'err' : 'warn') + '">' + Math.round(a.x * 100) + '%</span></button>'; }); h += '</div>'; }
+  return h;
+}
+
+/* ----- Inbox ----- */
+function reasons(t) {
+  const r = [];
+  if (!t.propertyId && !(t.allocations && t.allocations.length)) r.push(['err', 'Chưa chọn homestay']);
+  if ((t.type === 'income' || t.costType === 'opex') ? !t.categoryId : !t.wpId) r.push(['err', 'Chưa chọn hạng mục']);
+  if (t.amb) r.push(['warn', 'Cần xác nhận đơn vị tiền']);
+  if (t.confidence != null && t.confidence < .7) r.push(['warn', 'Độ tin cậy thấp']);
+  const d = draftFromTx(t); const dup = findDup(d); if (dup) r.push(['warn', 'Nghi trùng với khoản đã nhập']);
+  return r;
+}
+const srcIcon = s => ({ voice: 'mic', receipt: 'receipt', manual: 'pen', pos: 'refresh' })[s] || 'pen';
+const srcLabel = s => ({ voice: 'Giọng nói', receipt: 'Ảnh hóa đơn', manual: 'Nhập tay', pos: 'POS' })[s] || s;
+function screenInbox() {
+  const drafts = S.tx.filter(t => t.status === 'draft').sort((a, b) => b.createdAt - a.createdAt);
+  const flagged = S.tx.filter(t => t.status === 'confirmed' && (t.flags || []).some(f => !f.reviewed));
+  if (!drafts.length && !flagged.length) return '<div class="empty" style="margin-top:40px"><b>Không có gì cần xác nhận</b>Giao dịch từ giọng nói và ảnh hóa đơn sẽ chờ bạn ở đây trước khi vào sổ.</div>';
+  let h = '';
+  if (drafts.length) {
+    h += '<div class="sect">Chờ xác nhận (' + drafts.length + ')</div><div class="panel" style="padding:2px 14px">';
+    drafts.forEach(t => {
+      const r = reasons(t);
+      h += '<div class="row" style="align-items:flex-start"><div class="src">' + ic(srcIcon(t.source), 18) + '</div><button class="grow" style="text-align:left" data-a="openDraft" data-v="' + t.id + '"><div style="display:flex;justify-content:space-between;gap:8px"><div class="t">' + esc(t.note || catName(t)) + '</div><div class="amt num">' + (t.amount ? vnd(t.amount) : '—') + '</div></div><div class="s">' + esc(srcLabel(t.source)) + ', ' + dateLabel(t.date) + (t.propertyId ? ', ' + esc(propName(t.propertyId)) : '') + '</div><div style="margin-top:6px">' + r.map(x => '<span class="tag ' + x[0] + '">' + x[1] + '</span>').join('') + '</div></button><button class="iconbtn" data-a="delDraft" data-v="' + t.id + '" aria-label="Xóa nháp">' + ic('trash', 18) + '</button></div>';
+    });
+    h += '</div>';
+  }
+  if (flagged.length) {
+    h += '<div class="sect">Cần xem (' + flagged.length + ')</div><div class="panel" style="padding:2px 14px">';
+    flagged.forEach(t => (t.flags || []).filter(f => !f.reviewed).forEach(f => {
+      const wp = S.wps.find(w => w.id === f.wpId); const pr = wp && S.projects.find(p => p.id === wp.projectId);
+      h += '<div class="row"><span class="tag err">Vượt ngân sách</span><div class="grow"><div class="t">' + esc(wp ? wp.name : '') + '</div><div class="s">' + esc(pr ? propName(pr.propertyId) : '') + ', đạt ' + f.pct + '% sau khoản ' + vnd(t.amount) + '</div></div>' + (pr ? '<button class="btn sm" data-a="openProject" data-v="' + pr.id + '">Xem</button>' : '') + '<button class="btn sm" data-a="flagSeen" data-v="' + t.id + '|' + f.wpId + '">Đã xem</button></div>';
+    }));
+    h += '</div>';
+  }
+  return h;
+}
+function catName(t) {
+  if (t.type === 'income' || t.costType === 'opex') { const c = CATS.find(c => c.id === t.categoryId); return c ? c.name : 'Chưa chọn hạng mục'; }
+  const w = S.wps.find(w => w.id === t.wpId); return w ? w.name : 'Chưa chọn hạng mục';
+}
+
+/* ----- Sổ giao dịch ----- */
+function ledgerRows() {
+  const f = UI.ledger, t = todayStr(); const from = f.range === 'all' ? '0000-00-00' : f.range === 'today' ? t : addDays(t, -(+f.range - 1)); const q = norm(f.q);
+  let rows = S.tx.filter(x => x.date >= from && x.date <= t).map(x => ({ kind: 'tx', t: x }));
+  if (f.type === 'all' || f.type === 'income') Object.keys(S.pos).forEach(d => { if (d < from || d > t) return; Object.keys(S.pos[d]).forEach(id => rows.push({ kind: 'pos', t: { id: 'pos-' + d + '-' + id, date: d, propertyId: id, amount: S.pos[d][id].gross, type: 'income', source: 'pos', note: 'Doanh thu POS', status: 'confirmed' } })); });
+  rows = rows.filter(r => {
+    const x = r.t;
+    if (f.prop && !(x.propertyId === f.prop || (x.allocations || []).some(a => a.propertyId === f.prop))) return false;
+    if (f.type === 'income' && x.type !== 'income') return false;
+    if (f.type === 'opex' && !(x.type === 'expense' && x.costType === 'opex')) return false;
+    if (f.type === 'capex' && !(x.type === 'expense' && x.costType === 'capex')) return false;
+    if (q && norm([x.note, catName(x), propName(x.propertyId), x.voiceText].join(' ')).indexOf(q) < 0) return false;
+    return true;
+  });
+  rows.sort((a, b) => b.t.date.localeCompare(a.t.date) || (b.t.createdAt || 0) - (a.t.createdAt || 0));
+  return rows;
+}
+function ledgerListHTML() {
+  const rows = ledgerRows(); if (!rows.length) return '<div class="empty"><b>Không có giao dịch phù hợp</b>Thử đổi bộ lọc hoặc khoảng thời gian.</div>';
+  let h = '', cur = '', n = 0;
+  for (const r of rows) {
+    if (n++ > 150) { h += '<div class="empty xs">Đã hiện 150 dòng đầu. Thu hẹp bộ lọc để xem thêm.</div>'; break; }
+    const x = r.t;
+    if (x.date !== cur) { if (cur) h += '</div>'; cur = x.date; const dayRows = rows.filter(y => y.t.date === cur && y.t.status === 'confirmed'); const sum = dayRows.reduce((a, y) => a + (y.t.type === 'income' ? y.t.amount : -y.t.amount), 0); h += '<div class="dayhead"><span>' + dateLabel(cur) + '</span><span class="num">' + (sum >= 0 ? '+' : '') + short(sum) + '</span></div><div class="panel" style="padding:2px 14px;margin-bottom:0">'; }
+    const inc = x.type === 'income';
+    h += '<button class="row" data-a="' + (r.kind === 'pos' ? 'noop' : 'openTx') + '" data-v="' + x.id + '"><div class="src">' + ic(srcIcon(x.source), 18) + '</div><div class="grow"><div class="t">' + esc(r.kind === 'pos' ? 'Doanh thu POS' : (x.note || catName(x))) + '</div><div class="s">' + esc(propName(x.propertyId)) + (r.kind === 'tx' ? ', ' + esc(catName(x)) : '') + '</div><div style="margin-top:3px">' + (r.kind === 'tx' ? '<span class="tag ' + (x.costType === 'capex' && !inc ? 'info' : '') + '">' + (inc ? 'Thu' : x.costType === 'capex' ? 'Đầu tư' : 'Vận hành') + '</span>' : '<span class="tag ok">POS</span>') + (x.status === 'draft' ? '<span class="tag warn">Nháp</span>' : '') + ((x.allocations || []).length ? '<span class="tag">Chia ' + x.allocations.length + '</span>' : '') + ((x.flags || []).some(f => f.type === 'over_budget') ? '<span class="tag err">Vượt NS</span>' : '') + '</div></div><div class="amt num ' + (inc ? 'in' : 'out') + '">' + (inc ? '+' : '−') + short(x.amount) + '</div></button>';
+  }
+  return h + (cur ? '</div>' : '');
+}
+function screenLedger() {
+  const f = UI.ledger;
+  let h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><select data-m="lProp" aria-label="Homestay"><option value="">Tất cả homestay</option>' + S.properties.map(p => '<option value="' + p.id + '"' + (f.prop === p.id ? ' selected' : '') + '>' + esc(p.shared ? p.name : p.code + ' ' + p.name) + '</option>').join('') + '</select><select data-m="lRange" aria-label="Khoảng thời gian">' + [['today', 'Hôm nay'], ['7', '7 ngày'], ['30', '30 ngày'], ['all', 'Tất cả']].map(r => '<option value="' + r[0] + '"' + (f.range === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></div>';
+  h += '<div class="seg">' + [['all', 'Tất cả'], ['income', 'Thu'], ['opex', 'Chi vận hành'], ['capex', 'Đầu tư']].map(r => '<button class="' + (f.type === r[0] ? 'on' : '') + '" data-a="lType" data-v="' + r[0] + '">' + r[1] + '</button>').join('') + '</div>';
+  h += '<input type="search" data-m="lQ" placeholder="Tìm theo ghi chú, hạng mục" value="' + esc(f.q) + '" style="margin-top:8px" aria-label="Tìm giao dịch"><div id="ledgerList">' + ledgerListHTML() + '</div>';
+  return h;
+}
+
+/* ----- Xây dựng ----- */
+function screenBuild() {
+  const groups = [['building', 'Đang xây'], ['planning', 'Lên kế hoạch']]; let h = '<div class="muted sm" style="margin:6px 0 4px">Theo dõi ngân sách và chi thực tế theo từng hạng mục thi công.</div>';
+  const renov = S.projects.filter(p => p.status === 'active' && p.type === 'renovation');
+  const sections = [['Đang xây', S.projects.filter(p => p.status === 'active' && p.type !== 'renovation' && prop(p.propertyId) && prop(p.propertyId).lifecycle === 'building')], ['Lên kế hoạch', S.projects.filter(p => p.status === 'active' && prop(p.propertyId) && prop(p.propertyId).lifecycle === 'planning')], ['Cải tạo homestay đang vận hành', renov]];
+  sections.forEach(sec => {
+    if (!sec[1].length) return; h += '<div class="sect">' + sec[0] + '</div><div class="panel" style="padding:4px 14px">';
+    sec[1].forEach(p => { const s = projStats(p); h += '<button class="row" style="flex-direction:column;align-items:stretch;gap:8px" data-a="openProject" data-v="' + p.id + '"><div style="display:flex;gap:10px;align-items:center"><div class="grow"><div class="t">' + esc(p.name) + '</div><div class="s">' + esc(propName(p.propertyId)) + ', ' + PROJ_TYPE[p.type] + '</div></div>' + (s.over ? '<span class="tag err">' + s.over + ' vượt</span>' : s.near ? '<span class="tag warn">' + s.near + ' gần hết</span>' : '') + '<b class="num">' + Math.round(s.pct * 100) + '%</b></div><div class="bar ' + (s.pct > 1 ? 'err' : s.pct >= .9 ? 'warn' : '') + '"><i style="width:' + clamp(s.pct * 100, 0, 100) + '%"></i></div><div class="xs muted num" style="display:flex;justify-content:space-between"><span>Đã chi ' + short(s.spent) + '</span><span>Ngân sách ' + short(s.budget) + '</span></div></button>'; });
+    h += '</div>';
+  });
+  return h;
+}
+
+/* =====================================================================
+   Overlay (trang phủ, bottom sheet)
+   ===================================================================== */
+function openOv(o) { OV.push(o); renderOv(); }
+function closeOv() { OV.pop(); if (OV.length === 0) { ED = null; PH = null; stopMic(); } renderOv(); }
+function closeAllOv() { OV = []; ED = null; PH = null; stopMic(); renderOv(); }
+function renderOv() {
+  const el = $('#ov'); if (!OV.length) { el.innerHTML = ''; return; }
+  const o = OV[OV.length - 1]; el.innerHTML = ({ capture: ovCapture, voice: ovVoice, editor: ovEditor, photos: ovPhotos, detail: ovDetail, project: ovProject, settings: ovSettings, tests: ovTests, budget: ovBudget, image: ovImage, confirmDel: ovConfirmDel })[o.k](o);
+}
+const head = (title, extra) => '<div class="ovhead"><button class="iconbtn" data-a="closeOv" aria-label="Quay lại">' + ic('back') + '</button><h2>' + title + '</h2>' + (extra || '') + '</div>';
+const sheet = inner => '<div class="sheetwrap" data-a="sheetBg"><div class="sheet" role="dialog">' + inner + '</div></div>';
+
+function ovCapture() {
+  return sheet('<h2>Thêm giao dịch</h2>' +
+    '<button class="opt hl" data-a="cap" data-v="voice"><span class="ico">' + ic('mic', 24) + '</span><div><b>Nói để ghi</b><span>Ví dụ: “50T gọi thợ nhà số 3”</span></div></button>' +
+    '<button class="opt" data-a="cap" data-v="photos"><span class="ico">' + ic('image', 24) + '</span><div><b>Nhập ảnh hôm nay</b><span>Lấy các hóa đơn đã chụp trong ngày</span></div></button>' +
+    '<button class="opt" data-a="cap" data-v="camera"><span class="ico">' + ic('camera', 24) + '</span><div><b>Chụp hóa đơn</b><span>Chụp một hóa đơn rồi tự đọc số liệu</span></div></button>' +
+    '<button class="opt" data-a="cap" data-v="manual"><span class="ico">' + ic('pen', 24) + '</span><div><b>Nhập tay</b><span>Khoản thu hoặc chi bất kỳ</span></div></button>');
+}
+
+/* ----- Giọng nói ----- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const EXAMPLES = ['50T gọi thợ nhà số 3', 'tiền điện homestay Hoa Sen 1 triệu 2', 'ứng 50 triệu cho thầu điện nhà 5', 'mua xi măng 12 triệu cho công trình Hoa Sen', 'hôm qua giặt ủi khăn ga 800k nhà 2', 'thiết kế nhà 9 năm mươi triệu'];
+function ovVoice() {
+  return '<div class="ov">' + head('Nói để ghi') + '<div class="scroll" style="text-align:center">' +
+    '<p class="muted sm" style="margin:6px 20px">Nói như bạn vẫn nói: số tiền, việc gì, homestay nào. Mọi thứ sẽ qua thẻ xác nhận trước khi vào sổ.</p>' +
+    '<button class="mic' + (VC.listening ? ' on' : '') + '" data-a="mic" aria-label="' + (VC.listening ? 'Dừng ghi âm' : 'Bắt đầu ghi âm') + '">' + ic('mic', 56) + '</button>' +
+    '<div class="wave' + (VC.listening ? ' on' : '') + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+    '<div style="font-weight:600;margin:6px 0">' + (VC.listening ? 'Đang nghe, nói xong thì chạm lại để dừng' : 'Chạm micro để bắt đầu') + '</div>' +
+    '<div id="vtx" style="font-size:18px;min-height:34px;margin:6px 8px">' + (VC.text ? '“' + esc(VC.text) + '”' : '') + '</div>' +
+    (VC.err ? '<div class="banner warn" style="text-align:left">' + ic('alert', 18) + '<div>' + esc(VC.err) + '</div></div>' : '') +
+    '<div style="text-align:left;margin-top:14px"><label class="lbl" for="vin">Hoặc gõ câu lệnh</label><div style="display:flex;gap:8px"><input id="vin" type="text" data-m="vText" placeholder="50T gọi thợ nhà số 3" value="' + esc(VC.text) + '"><button class="btn primary" data-a="voiceGo" style="flex:none">Phân tích</button></div>' +
+    '<div class="lbl" style="margin-top:14px">Câu mẫu</div><div class="chips wrap">' + EXAMPLES.map((e, i) => '<button class="chip" data-a="voiceEx" data-v="' + i + '">' + esc(e) + '</button>').join('') + '</div></div>' +
+    '</div></div>';
+}
+function stopMic() { if (VC.rec) { try { VC.rec.stop(); } catch (e) { /* đã dừng */ } } VC.listening = false; VC.rec = null; }
+function toggleMic() {
+  if (VC.listening) { stopMic(); renderOv(); return; }
+  VC.err = '';
+  if (!SR) { VC.err = 'Trình duyệt này không hỗ trợ nhận giọng nói. Hãy gõ câu lệnh bên dưới hoặc chọn câu mẫu. Bản app Expo dùng Whisper API nên không bị giới hạn này.'; renderOv(); return; }
+  try {
+    const r = new SR(); r.lang = 'vi-VN'; r.interimResults = true; r.continuous = false; VC.rec = r; VC.text = ''; VC.listening = true;
+    r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; VC.text = t; const el = $('#vtx'); if (el) el.textContent = '“' + t + '”'; const vi = $('#vin'); if (vi) vi.value = t; };
+    r.onerror = e => { VC.listening = false; VC.err = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Không có quyền dùng micro trong khung này. Gõ câu lệnh bên dưới hoặc chọn câu mẫu để thử luồng.' : e.error === 'no-speech' ? 'Không nghe thấy giọng nói. Thử lại gần micro hơn.' : 'Lỗi nhận giọng nói (' + e.error + '). Bạn có thể gõ câu lệnh bên dưới.'; renderOv(); };
+    r.onend = () => { const was = VC.listening; VC.listening = false; VC.rec = null; if (OV.length && OV[OV.length - 1].k === 'voice') { renderOv(); if (was && VC.text.trim()) setTimeout(voiceGo, 350); } };
+    r.start(); renderOv();
+  } catch (e) { VC.listening = false; VC.err = 'Không bật được micro. Hãy gõ câu lệnh bên dưới.'; renderOv(); }
+}
+function voiceGo() {
+  const text = (VC.text || '').trim(); if (!text) { toast('Chưa có câu lệnh để phân tích'); return; }
+  const r = parseVoice(text); stopMic();
+  const d = newDraft({ source: 'voice', voiceText: text, type: r.type, costType: r.costType, propertyId: r.propertyId, categoryId: r.categoryId, wpId: r.wpId, contractorId: r.contractorId, date: r.date, amount: r.amount, amb: r.amb, note: r.note, conf: r.conf, hint: r.hint, confidence: Math.min(r.conf.amount || 0, r.conf.property || .5, (r.conf.category || .5)) || .5 });
+  OV.pop(); openEditor(d);
+}
+
+/* ----- Thẻ xác nhận ----- */
+function openEditor(d) { ED = d; applyHints(ED); ED.dupOf = null; OV.push({ k: 'editor' }); renderOv(); }
+function confTag(v) { return v != null && v < .7 ? '<em>kiểm tra lại</em>' : ''; }
+function ovEditor() {
+  const d = ED, errs = validate(d), warns = warnings(d), dup = findDup(d), isEdit = !!(d.id && S.tx.some(t => t.id === d.id)), wasConfirmed = isEdit && S.tx.find(t => t.id === d.id).status === 'confirmed';
+  const capexProps = S.properties.filter(p => activeProject(p.id));
+  const pool = d.type === 'expense' && d.costType === 'capex' ? capexProps : S.properties;
+  let h = '<div class="ov">' + head(wasConfirmed ? 'Sửa giao dịch' : 'Xác nhận giao dịch', '<span class="tag">' + srcLabel(d.source) + '</span>') + '<div class="scroll">';
+  if (d.source === 'voice' && d.voiceText) h += '<div class="quote">“' + esc(d.voiceText) + '”</div>';
+  if (d.source === 'receipt') { const rc = S.receipts[d.receiptId]; h += '<div style="display:flex;gap:12px;align-items:center;margin:4px 0"><button data-a="openImage" data-v="' + esc(d.receiptId || '') + '" aria-label="Xem ảnh hóa đơn">' + (IMG[d.receiptId] ? '<img class="thumb" alt="Ảnh hóa đơn" src="' + IMG[d.receiptId] + '">' : '<div class="thumb" style="display:grid;place-items:center;color:var(--muted)">' + ic('receipt', 24) + '</div>') + '</button><div class="sm"><b>' + esc(rc ? rc.vendor : 'Hóa đơn') + '</b><div class="muted">' + (rc ? rc.items.map(i => esc(i[0])).slice(0, 3).join(', ') : 'Dữ liệu mẫu, chưa có ảnh') + '</div></div></div>'; }
+  h += '<div class="amtbox"><label class="lbl" for="amt">Số tiền (VND)</label><input id="amt" type="text" inputmode="numeric" data-m="amount" value="' + (d.amount ? nf.format(d.amount) : '') + '" placeholder="0" autocomplete="off"><div class="words" id="words"><span class="mark">' + esc(vnWords(d.amount)) + '</span></div></div>';
+  if (d.amb) h += '<div class="banner warn" id="ambbox" style="flex-direction:column;align-items:stretch">' + '<div style="display:flex;gap:10px">' + ic('alert', 18) + '<div>Bạn nói “' + d.amb.base + 'T”. Đây là nghìn hay triệu? Chọn một để tiếp tục.</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="ambPick" data-v="1000">' + vnd(d.amb.base * 1000) + '</button><button class="btn" data-a="ambPick" data-v="1000000">' + vnd(d.amb.base * 1e6) + '</button></div></div>';
+  h += '<div class="field"><div class="seg"><button class="' + (d.type === 'expense' ? 'on' : '') + '" data-a="setType" data-v="expense">Chi</button><button class="' + (d.type === 'income' ? 'on' : '') + '" data-a="setType" data-v="income">Thu</button></div></div>';
+  if (d.type === 'expense') h += '<div class="field"><div class="seg"><button class="' + (d.costType === 'opex' ? 'on' : '') + '" data-a="setCost" data-v="opex">Chi vận hành</button><button class="' + (d.costType === 'capex' ? 'on' : '') + '" data-a="setCost" data-v="capex">Đầu tư xây dựng</button></div></div>';
+  if (!d.split.on) {
+    h += '<div class="field"><label>Homestay' + (!d.propertyId ? '<em>chưa chọn</em>' : confTag(d.conf && d.conf.property)) + '</label><div class="chips">' + pool.map(p => '<button class="chip' + (d.propertyId === p.id ? ' on' : '') + (!d.propertyId ? ' miss' : '') + '" data-a="setProp" data-v="' + p.id + '">' + esc(p.shared ? p.name : p.code) + '<small>' + esc(p.shared ? '' : p.name) + '</small></button>').join('') + '</div></div>';
+  }
+  if (d.type === 'income' || d.costType === 'opex') {
+    h += '<div class="field"><label>Hạng mục' + (!d.categoryId ? '<em>chưa chọn</em>' : confTag(d.conf && d.conf.category)) + '</label><div class="chips wrap">' + CATS.filter(c => c.type === d.type).map(c => '<button class="chip' + (d.categoryId === c.id ? ' on' : '') + (!d.categoryId ? ' miss' : '') + '" data-a="setCat" data-v="' + c.id + '">' + esc(c.name) + '</button>').join('') + '</div></div>';
+  } else {
+    const pr = d.propertyId ? activeProject(d.propertyId) : null;
+    h += '<div class="field"><label>Hạng mục thi công' + (!d.wpId ? '<em>chưa chọn</em>' : confTag(d.conf && d.conf.category)) + '</label>';
+    if (d.split.on || pr) {
+      const pj = pr || activeProject(Object.keys(d.split.sel).filter(k => d.split.sel[k])[0] || '') || S.projects[1];
+      const ws = wpsOf(pj.id), grp = {}; ws.forEach(w => { (grp[w.group] = grp[w.group] || []).push(w); });
+      h += '<div class="xs muted" style="margin-bottom:6px">Dự án: ' + esc(pj.name) + '</div><select data-m="wpId"><option value="">Chọn hạng mục</option>' + Object.keys(grp).map(g => '<optgroup label="' + esc(g) + '">' + grp[g].map(w => '<option value="' + w.id + '"' + (d.wpId === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    } else h += '<div class="banner err" style="margin:0">' + (d.propertyId ? 'Homestay này chưa có dự án xây dựng.' : 'Chọn homestay trước để thấy hạng mục thi công.') + '</div>';
+    h += '</div><div class="field"><label>Nhà thầu (không bắt buộc)</label><select data-m="contractorId"><option value="">Không chọn</option>' + CONTRACTORS.map(c => '<option value="' + c.id + '"' + (d.contractorId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>';
+  }
+  h += '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><div class="field" style="margin:6px 0"><label for="dt">Ngày</label><input id="dt" type="date" data-m="date" value="' + esc(d.date) + '"></div><div class="field" style="margin:6px 0"><label for="nt">Ghi chú</label><input id="nt" type="text" data-m="note" value="' + esc(d.note) + '"></div></div>';
+  if (d.type === 'expense') {
+    h += '<div class="panel" style="margin-top:14px"><div class="switch"><div><b>Chia cho nhiều homestay</b><div class="xs muted">Dùng khi mua chung hoặc một thợ làm nhiều nhà</div></div><input type="checkbox" data-m="splitOn" ' + (d.split.on ? 'checked' : '') + ' aria-label="Chia cho nhiều homestay"></div>';
+    if (d.split.on) {
+      const sh = splitShares(d);
+      h += '<div class="seg" style="margin:10px 0"><button class="' + (d.split.mode === 'even' ? 'on' : '') + '" data-a="splitMode" data-v="even">Chia đều</button><button class="' + (d.split.mode === 'pct' ? 'on' : '') + '" data-a="splitMode" data-v="pct">Theo tỷ lệ</button></div>';
+      pool.forEach(p => { const on = !!d.split.sel[p.id]; const idx = sh && sh.shares ? sh.ids.indexOf(p.id) : -1; h += '<div class="row" style="padding:8px 0"><input type="checkbox" data-m="splitSel" data-id="' + p.id + '" ' + (on ? 'checked' : '') + ' style="width:22px;height:22px;accent-color:var(--primary)" aria-label="' + esc(p.name) + '"><div class="grow">' + esc(p.shared ? p.name : p.code + ' ' + p.name) + '</div>' + (on && d.split.mode === 'pct' ? '<input type="number" min="0" max="100" step="1" data-m="splitPct" data-id="' + p.id + '" value="' + (d.split.pct[p.id] || 0) + '" style="width:72px;min-height:36px;padding:6px 8px" aria-label="Tỷ lệ phần trăm"><span class="muted">%</span>' : '') + (idx >= 0 ? '<span class="num xs muted" style="min-width:70px;text-align:right">' + vnd(sh.shares[idx]) + '</span>' : '') + '</div>'; });
+    }
+    h += '</div>';
+  }
+  if (dup) h += '<div class="banner warn" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px">' + ic('alert', 18) + '<div><b>Có thể trùng với khoản đã nhập</b><div class="sm">' + esc(dup.note || catName(dup)) + ', ' + vnd(dup.amount) + ', ' + srcLabel(dup.source) + ' (' + dateLabel(dup.date) + ')</div></div></div>' + (d.source === 'receipt' && d.receiptId ? '<button class="btn" data-a="mergeDup" data-v="' + dup.id + '">Ghép ảnh vào khoản đã có</button>' : '') + '</div>';
+  h += '<div id="warnbox">' + warnHTML(warns, errs) + '</div></div>';
+  h += '<div class="ovfoot" id="foot">' + footHTML(errs, isEdit, wasConfirmed) + '</div></div>';
+  return h;
+}
+function warnHTML(warns, errs) {
+  return warns.map(w => '<div class="banner ' + (w.k === 'err' ? 'err' : w.k === 'warn' ? 'warn' : '') + '">' + ic('alert', 18) + '<div>' + esc(w.m) + '</div></div>').join('') + (errs.length ? '<div class="xs muted" style="margin:10px 2px">Cần hoàn tất: ' + esc(errs.join('; ')) + '</div>' : '');
+}
+function footHTML(errs, isEdit, wasConfirmed) {
+  const d = ED;
+  if (wasConfirmed) return '<button class="btn danger" data-a="askDelete" data-v="' + d.id + '" aria-label="Xóa">' + ic('trash', 18) + '</button><button class="btn primary" data-a="saveConfirm"' + (errs.length ? ' disabled' : '') + '>Lưu thay đổi</button>';
+  return '<button class="btn" data-a="saveDraft">Để vào Inbox</button><button class="btn primary" data-a="saveConfirm"' + (errs.length ? ' disabled' : '') + '>Xác nhận và lưu</button>';
+}
+function refreshEditorLive() {
+  const d = ED; if (!d || !$('#words')) return;
+  $('#words').innerHTML = '<span class="mark">' + esc(vnWords(d.amount)) + '</span>';
+  const errs = validate(d), isEdit = !!(d.id && S.tx.some(t => t.id === d.id)), wasConfirmed = isEdit && S.tx.find(t => t.id === d.id).status === 'confirmed';
+  $('#warnbox').innerHTML = warnHTML(warnings(d), errs); $('#foot').innerHTML = footHTML(errs, isEdit, wasConfirmed);
+}
+
+/* ----- Chi tiết giao dịch ----- */
+function ovDetail(o) {
+  const t = S.tx.find(x => x.id === o.id); if (!t) return '';
+  const inc = t.type === 'income'; const rc = t.receiptId && S.receipts[t.receiptId]; const hist = S.audit.filter(a => a.txId === t.id);
+  const row = (l, v) => '<tr><td class="muted" style="width:38%">' + l + '</td><td>' + v + '</td></tr>';
+  let h = '<div class="ov">' + head('Chi tiết giao dịch') + '<div class="scroll"><div class="amtbox"><div class="num ' + (inc ? 'in' : 'out') + '" style="font-size:32px;font-weight:700">' + (inc ? '+' : '−') + vnd(t.amount) + '</div><div class="words"><span class="mark">' + esc(vnWords(t.amount)) + '</span></div></div>';
+  h += '<table class="t" style="margin-top:12px">' + row('Homestay', esc(propName(t.propertyId))) + row('Loại', inc ? 'Thu' : t.costType === 'capex' ? 'Đầu tư xây dựng' : 'Chi vận hành') + row('Hạng mục', esc(catName(t))) + (t.contractorId ? row('Nhà thầu', esc((CONTRACTORS.find(c => c.id === t.contractorId) || {}).name || '')) : '') + row('Ngày', dmy(t.date)) + row('Ghi chú', esc(t.note || '—')) + row('Nguồn', srcLabel(t.source)) + (t.voiceText ? row('Câu đã nói', '“' + esc(t.voiceText) + '”') : '') + '</table>';
+  if (t.allocations && t.allocations.length) h += '<div class="sect">Chia theo homestay</div><div class="panel" style="padding:2px 14px">' + t.allocations.map(a => '<div class="row"><div class="grow">' + esc(propName(a.propertyId)) + '</div><b class="num">' + vnd(a.share) + '</b></div>').join('') + '</div>';
+  if (t.receiptId) h += '<div class="sect">Ảnh gốc</div>' + (IMG[t.receiptId] ? '<button data-a="openImage" data-v="' + esc(t.receiptId) + '"><img alt="Ảnh hóa đơn" src="' + IMG[t.receiptId] + '" style="width:120px;border-radius:12px;border:1px solid var(--line)"></button>' : '<div class="muted sm">Không có ảnh trong dữ liệu mẫu.</div>') + (rc ? '<div class="xs muted" style="margin-top:6px">' + esc(rc.vendor) + ', độ tin cậy đọc ' + Math.round(rc.conf * 100) + '%</div>' : '');
+  h += '<div class="sect">Lịch sử thay đổi</div>' + (hist.length ? hist.map(a => '<div class="auditrow"><b>' + esc(a.action) + '</b> lúc ' + hhmm(a.at) + ' ' + dmy(ymd(new Date(a.at))) + '<div class="muted">' + esc(a.detail) + '</div></div>').join('') : '<div class="muted sm">Chưa có thay đổi nào được ghi lại.</div>');
+  return h + '</div><div class="ovfoot"><button class="btn danger" data-a="askDelete" data-v="' + t.id + '" aria-label="Xóa">' + ic('trash', 18) + '</button><button class="btn primary" data-a="editTx" data-v="' + t.id + '">Sửa</button></div></div>';
+}
+function ovConfirmDel(o) { return sheet('<h2>Xóa giao dịch này?</h2><p class="muted sm">Thao tác được ghi vào lịch sử thay đổi. Giao dịch sẽ biến mất khỏi sổ và các báo cáo.</p><div style="display:flex;gap:10px"><button class="btn" data-a="closeOv" style="flex:1">Giữ lại</button><button class="btn danger" data-a="doDelete" data-v="' + o.id + '" style="flex:1">Xóa</button></div>'); }
+function ovImage(o) { return '<div class="sheetwrap" data-a="closeOv"><div class="sheet" style="text-align:center">' + (IMG[o.id] ? '<img alt="Ảnh hóa đơn" src="' + IMG[o.id] + '" style="max-width:100%;max-height:70vh;border-radius:12px">' : '<div class="empty">Không có ảnh</div>') + '</div></div>'; }
+
+/* ----- Dự án xây dựng ----- */
+function ovProject(o) {
+  const pr = S.projects.find(p => p.id === o.id), s = projStats(pr), m = spentMap(), ws = wpsOf(pr.id), groups = []; ws.forEach(w => { let g = groups.find(x => x.n === w.group); if (!g) groups.push(g = { n: w.group, w: [] }); g.w.push(w); });
+  let h = '<div class="ov">' + head(esc(pr.name)) + '<div class="scroll"><div class="muted sm" style="margin:0 2px 8px">' + esc(propName(pr.propertyId)) + ', ' + PROJ_TYPE[pr.type] + '</div>';
+  h += '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted sm">Đã chi</span><b class="num" style="font-size:22px">' + vnd(s.spent) + '</b></div><div class="bar ' + (s.pct > 1 ? 'err' : s.pct >= .9 ? 'warn' : '') + '" style="margin:8px 0"><i style="width:' + clamp(s.pct * 100, 0, 100) + '%"></i></div><div style="display:flex;justify-content:space-between" class="sm num"><span>Ngân sách ' + vnd(s.budget) + '</span><b class="' + (s.left < 0 ? 'out' : 'in') + '">' + (s.left < 0 ? 'Vượt ' : 'Còn ') + vnd(Math.abs(s.left)) + '</b></div></div>';
+  groups.forEach(g => {
+    h += '<div class="sect">' + esc(g.n) + '</div><div class="panel" style="padding:2px 14px">';
+    g.w.forEach(w => {
+      const sp = m[w.id] || 0, x = sp / w.budget, open = !!UI.openWp[w.id];
+      h += '<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><button style="display:flex;gap:10px;align-items:center;text-align:left;width:100%" data-a="toggleWp" data-v="' + w.id + '" aria-expanded="' + open + '"><div class="grow"><div class="t" style="white-space:normal">' + esc(w.name) + '</div><div class="xs muted num">' + short(sp) + ' / ' + short(w.budget) + '</div></div>' + (x > 1 ? '<span class="tag err">Vượt ' + Math.round(x * 100) + '%</span>' : x >= .9 ? '<span class="tag warn">' + Math.round(x * 100) + '%</span>' : '<b class="num">' + Math.round(x * 100) + '%</b>') + '<span style="transform:rotate(' + (open ? 90 : 0) + 'deg);display:inline-flex">' + ic('chev', 18) + '</span></button><div class="bar ' + (x > 1 ? 'err' : x >= .9 ? 'warn' : '') + '"><i style="width:' + clamp(x * 100, 0, 100) + '%"></i></div>';
+      if (open) {
+        const txs = S.tx.filter(t => t.status === 'confirmed' && t.type === 'expense' && t.costType === 'capex' && capexLines(t).some(l => l.wpId === w.id)).sort((a, b) => b.date.localeCompare(a.date));
+        h += '<div>' + (txs.length ? txs.map(t => { const l = capexLines(t).find(l => l.wpId === w.id); return '<button class="row" style="padding:8px 0" data-a="openTx" data-v="' + t.id + '"><div class="grow"><div class="t" style="font-weight:500">' + esc(t.note || catName(t)) + '</div><div class="s">' + dateLabel(t.date) + (t.allocations && t.allocations.length ? ', phần chia' : '') + '</div></div><div class="amt num out">' + short(l.amount) + '</div></button>'; }).join('') : '<div class="muted sm">Chưa có khoản chi nào.</div>') + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm" data-a="newCapex" data-v="' + pr.id + '|' + w.id + '">' + ic('plus', 16) + ' Chi mới</button><button class="btn sm" data-a="editBudget" data-v="' + w.id + '">Sửa ngân sách</button></div></div>';
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</div></div>';
+}
+function ovBudget(o) {
+  const w = S.wps.find(x => x.id === o.id);
+  return sheet('<h2>Ngân sách “' + esc(w.name) + '”</h2><label class="lbl" for="bud">Ngân sách (VND)</label><input id="bud" type="text" inputmode="numeric" data-m="budget" value="' + nf.format(w.budget) + '" autocomplete="off"><div class="words" id="bwords" style="margin:6px 0 14px"><span class="mark">' + esc(vnWords(w.budget)) + '</span></div><button class="btn primary block" data-a="saveBudget" data-v="' + w.id + '">Lưu ngân sách</button>');
+}
+
+/* ----- Ảnh hóa đơn ----- */
+function sampleSpecs() {
+  const t = todayStr();
+  return [
+    { id: 'S1', kind: 'receipt', vendor: 'Cửa hàng VLXD Thành Đạt', items: [['Xi măng PC40', '20 bao', '3.400.000'], ['Thép phi 10', '12 cây', '9.050.000']], total: 12450000, date: t, conf: .94, hint: { costType: 'capex', wpName: 'Vật tư phần thô' } },
+    { id: 'S2', kind: 'receipt', vendor: 'Điện máy Phú Cường', items: [['Điều hòa 2 chiều 9000BTU', '1 cái', '8.900.000']], total: 8900000, date: t, conf: .91, hint: { costType: 'capex', wpName: 'Thiết bị & điện lạnh' } },
+    { id: 'S3', kind: 'receipt', vendor: 'Tạp hóa Bà Sáu', items: [['Dầu gội', '12', '180.000'], ['Giấy vệ sinh', '2 lố', '110.000'], ['Nước rửa chén', '5', '95.000']], total: 385000, date: t, conf: .88, hint: { costType: 'opex', catId: 'vattu' } },
+    { id: 'S4', kind: 'receipt', vendor: 'Thợ Tâm - phiếu công', items: [['Công sửa vòi nước', '1', '50.000']], total: 50000, date: t, conf: .9, hint: { costType: 'opex', catId: 'sua' } },
+    { id: 'S5', kind: 'receipt', blur: true, vendor: 'Quán ăn (ảnh mờ)', items: [['…', '', '…']], total: 260000, date: t, conf: .42, hint: { costType: 'opex', catId: 'tiep' } },
+    { id: 'S6', kind: 'scene', vendor: 'Ảnh phong cảnh', items: [], total: 0, date: t, conf: .99, hint: null }
+  ];
+}
+function makeImg(spec) {
+  try {
+    const c = document.createElement('canvas'); c.width = 300; c.height = 420; const x = c.getContext('2d'); if (!x) return '';
+    if (spec.kind === 'scene') {
+      const g = x.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#8ec5ff'); g.addColorStop(1, '#e8f4ff'); x.fillStyle = g; x.fillRect(0, 0, 300, 420);
+      x.fillStyle = '#ffd54a'; x.beginPath(); x.arc(220, 90, 36, 0, 7); x.fill();
+      x.fillStyle = '#3d8b5f'; x.beginPath(); x.moveTo(0, 330); x.quadraticCurveTo(110, 220, 210, 320); x.quadraticCurveTo(260, 290, 300, 330); x.lineTo(300, 420); x.lineTo(0, 420); x.fill();
+      x.fillStyle = '#2b6a47'; x.beginPath(); x.moveTo(0, 380); x.quadraticCurveTo(150, 300, 300, 390); x.lineTo(300, 420); x.lineTo(0, 420); x.fill();
+      return c.toDataURL('image/jpeg', .6);
+    }
+    x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, 300, 420); if (spec.blur && 'filter' in x) x.filter = 'blur(2.4px)';
+    x.fillStyle = '#222'; x.textAlign = 'center'; x.font = 'bold 15px monospace'; x.fillText(spec.vendor.slice(0, 28), 150, 36);
+    x.font = '11px monospace'; x.fillText('HÓA ĐƠN BÁN HÀNG', 150, 56); x.fillText(dmy(spec.date), 150, 72);
+    x.textAlign = 'left'; let y = 106; x.fillText('------------------------------------', 16, y - 12);
+    spec.items.forEach(it => { x.fillText(String(it[0]).slice(0, 20), 16, y); x.fillText(it[1], 16, y + 14); x.textAlign = 'right'; x.fillText(it[2], 284, y + 14); x.textAlign = 'left'; y += 40; });
+    x.fillText('------------------------------------', 16, y); x.font = 'bold 15px monospace'; x.fillText('TỔNG', 16, y + 28); x.textAlign = 'right'; x.fillText(nf.format(spec.total), 284, y + 28);
+    x.textAlign = 'center'; x.font = '11px monospace'; x.fillText('Cảm ơn quý khách', 150, 396);
+    return c.toDataURL('image/jpeg', .65);
+  } catch (e) { return ''; }
+}
+function ovPhotos() {
+  const P = PH; const sel = P.items.filter(i => i.sel).length;
+  let h = '<div class="ov">' + head('Nhập ảnh hôm nay') + '<div class="scroll">';
+  if (!P.items.length) {
+    h += '<p class="muted sm" style="margin:6px 2px 14px">Trong app Expo, bước này tự lấy các ảnh bạn chụp trong ngày từ thư viện. Bản web chạy thử không đọc được thư viện, nên hãy chọn ảnh hoặc dùng bộ ảnh mẫu.</p>' +
+      '<button class="btn hi block" data-a="photoSample" style="margin-bottom:10px">Dùng 6 ảnh mẫu hôm nay</button><label class="btn block" style="cursor:pointer">Chọn ảnh từ thiết bị<input type="file" accept="image/*" multiple data-m="files" style="display:none"></label>' +
+      '<div class="banner" style="margin-top:14px">' + ic('alert', 18) + '<div>Ảnh bạn tự chọn chỉ đọc được bằng OCR giả lập (số liệu ngẫu nhiên). Bộ ảnh mẫu có sẵn số liệu thật để thử luồng. Bản thật dùng Claude vision để đọc hóa đơn.</div></div>';
+  } else {
+    h += '<div class="muted sm" style="margin:2px 2px 10px">Đã tìm thấy ' + P.items.length + ' ảnh. Bỏ chọn ảnh không phải hóa đơn.</div><div class="grid3">' + P.items.map(i => '<button class="ph' + (i.sel ? ' on' : '') + '" data-a="photoTog" data-v="' + i.id + '" aria-label="Chọn ảnh ' + esc(i.spec.vendor) + '" ' + (P.running ? 'disabled' : '') + '>' + (i.img ? '<img alt="' + esc(i.spec.vendor) + '" src="' + i.img + '">' : '<div style="display:grid;place-items:center;height:100%;color:var(--muted)">' + ic('receipt', 28) + '</div>') + '<span class="ck">' + (i.sel ? ic('check', 14) : '') + '</span>' + (i.state !== 'ready' ? '<span class="st">' + ({ proc: 'Đang đọc…', done: 'Đã đọc xong', skip: 'Không phải hóa đơn' })[i.state] + '</span>' : '') + '</button>').join('') + '</div>';
+  }
+  h += '</div>' + (P.items.length ? '<div class="ovfoot"><button class="btn primary" data-a="photoGo"' + (!sel || P.running ? ' disabled' : '') + '>' + (P.running ? '<span class="spin"></span> Đang xử lý' : 'Xử lý ' + sel + ' ảnh') + '</button></div>' : '') + '</div>';
+  return h;
+}
+function loadFiles(files) {
+  const list = Array.from(files).slice(0, 12); PH.items = []; let pending = list.length; if (!pending) return;
+  list.forEach((f, k) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { try { const sc = Math.min(1, 480 / im.width), c = document.createElement('canvas'); c.width = im.width * sc; c.height = im.height * sc; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); finish(f, k, c.toDataURL('image/jpeg', .6)); } catch (e) { finish(f, k, ''); } }; im.onerror = () => finish(f, k, ''); im.src = fr.result; };
+    fr.onerror = () => finish(f, k, ''); fr.readAsDataURL(f);
+  });
+  function finish(f, k, url) {
+    const rnd = mulberry(hash(f.name + f.size + k)), tot = Math.round((80e3 + rnd() * 2.3e6) / 1000) * 1000;
+    PH.items.push({ id: 'U' + Date.now() + k, img: url, sel: true, state: 'ready', spec: { kind: 'receipt', real: true, vendor: 'Hóa đơn tải lên ' + (k + 1), items: [['(OCR giả lập)', '1', nf.format(tot)]], total: tot, date: todayStr(), conf: .55, hint: null } });
+    if (--pending === 0) { PH.items.sort((a, b) => a.id.localeCompare(b.id)); renderOv(); }
+  }
+}
+async function processPhotos() {
+  const P = PH, sel = P.items.filter(i => i.sel); P.running = true; renderOv(); let made = 0, skipped = 0;
+  for (const it of sel) {
+    it.state = 'proc'; renderOv(); await delay(620);
+    if (!PH) return;
+    if (it.spec.kind === 'scene') { it.state = 'skip'; skipped++; }
+    else {
+      const rid = 'r' + (S.seq++); S.receipts[rid] = { id: rid, vendor: it.spec.vendor, total: it.spec.total, date: it.spec.date, items: it.spec.items, conf: it.spec.conf };
+      if (it.img) { IMG[rid] = it.img; }
+      const hint = it.spec.hint || {};
+      const d = newDraft({ source: 'receipt', receiptId: rid, amount: it.spec.total, date: it.spec.date, note: it.spec.vendor + (it.spec.items.length && !it.spec.real ? ' (' + it.spec.items.map(x => x[0]).slice(0, 2).join(', ') + ')' : ''), costType: hint.costType || 'opex', categoryId: hint.catId || null, hint: hint.wpName ? { wpName: hint.wpName } : null, conf: { amount: it.spec.conf, property: 0, category: (hint.catId || hint.wpName) ? .6 : 0 }, confidence: it.spec.conf });
+      const dup = findDup(d); const t = buildTx(d, 'draft'); t.dupOf = dup ? dup.id : null; S.tx.push(t); audit(t.id, 'Đọc từ ảnh', vnd(t.amount)); it.state = 'done'; made++;
+    }
+    renderOv();
+  }
+  saveImg(); mutate(); P.running = false; await delay(450); closeAllOv(); UI.tab = 'inbox'; renderApp();
+  toast('Đã đọc ' + made + ' ảnh vào Inbox' + (skipped ? ', bỏ qua ' + skipped + ' ảnh không phải hóa đơn' : ''));
+}
+
+/* ----- Cài đặt & test ----- */
+function ovSettings() {
+  const s = S.settings;
+  const sel = (m, v, opts) => '<select data-m="' + m + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+  let h = '<div class="ov">' + head('Cài đặt') + '<div class="scroll">';
+  h += '<div class="sect">Quy ước “T” khi nói số tiền</div><div class="panel"><div class="sm muted" style="margin-bottom:10px">“50T” có thể là 50 nghìn hoặc 50 triệu. App luôn hỏi lại, đây chỉ là giá trị gợi ý ban đầu.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lbl">Chi vận hành</label>' + sel('tOpex', s.tOpex, [[1000, 'T là nghìn'], [1000000, 'T là triệu']]) + '</div><div><label class="lbl">Đầu tư xây dựng</label>' + sel('tCapex', s.tCapex, [[1000, 'T là nghìn'], [1000000, 'T là triệu']]) + '</div></div></div>';
+  h += '<div class="sect">Giao diện</div><div class="panel">' + sel('theme', s.theme, [['auto', 'Theo thiết bị'], ['light', 'Sáng'], ['dark', 'Tối']]) + '</div>';
+  h += '<div class="sect">POS</div><div class="panel"><div class="switch"><div><b>Giả lập POS lỗi</b><div class="xs muted">Để xem app xử lý khi POS không phản hồi</div></div><input type="checkbox" data-m="posFail" ' + (s.posFail ? 'checked' : '') + ' aria-label="Giả lập POS lỗi"></div></div>';
+  h += '<div class="sect">Giai đoạn của từng homestay</div><div class="panel" style="padding:2px 14px">' + S.properties.map(p => '<div class="row" style="padding:8px 0"><div class="grow">' + esc(p.shared ? p.name : p.code + ' ' + p.name) + '</div><select data-m="life" data-id="' + p.id + '" style="width:150px;min-height:38px" aria-label="Giai đoạn ' + esc(p.name) + '">' + Object.keys(LIFE).map(k => '<option value="' + k + '"' + (p.lifecycle === k ? ' selected' : '') + '>' + LIFE[k] + '</option>').join('') + '</select></div>').join('') + '</div>';
+  h += '<div class="sect">Kiểm tra</div><div class="panel"><button class="btn block" data-a="openTests">Chạy ' + TESTS.length + ' câu test của parser giọng nói</button></div>';
+  h += '<div class="sect">Dữ liệu</div><div class="panel"><button class="btn danger block" data-a="resetData">Xóa thay đổi, quay về dữ liệu mẫu</button></div>';
+  return h + '</div></div>';
+}
+function ovTests() {
+  const r = runTests(), lab = { amount: 'Số tiền', cost: 'Vận hành / đầu tư', prop: 'Homestay', cat: 'Hạng mục', amb: 'Đơn vị mơ hồ', date: 'Ngày', type: 'Thu / chi' };
+  let h = '<div class="ov">' + head('Kiểm tra parser') + '<div class="scroll"><div class="muted sm" style="margin:0 2px 10px">Chạy trên dữ liệu mẫu sạch. Mỗi dòng là một câu nói tiếng Việt.</div><table class="t">' + Object.keys(lab).map(k => '<tr><td>' + lab[k] + '</td><td class="num"><b>' + r.stats[k][0] + '/' + r.stats[k][1] + '</b></td><td class="num muted">' + Math.round(r.stats[k][0] / Math.max(1, r.stats[k][1]) * 100) + '%</td></tr>').join('') + '</table>';
+  const bad = r.rows.filter(x => x.fails.length), ok = r.rows.length - bad.length;
+  h += '<div class="sect">' + ok + '/' + r.rows.length + ' câu đúng hoàn toàn</div>';
+  if (bad.length) h += '<div class="panel" style="padding:2px 14px">' + bad.map(x => '<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><div class="t" style="white-space:normal">“' + esc(x.t) + '”</div><div class="xs out">' + esc(x.fails.join('; ')) + '</div></div>').join('') + '</div>';
+  h += '<div class="sect">Tất cả câu</div><div class="panel" style="padding:2px 14px">' + r.rows.map(x => '<div class="row" style="padding:8px 0"><span class="tag ' + (x.fails.length ? 'err' : 'ok') + '">' + (x.fails.length ? 'Sai' : 'Đúng') + '</span><div class="grow sm">' + esc(x.t) + '</div><span class="num xs muted">' + short(x.amount) + '</span></div>').join('') + '</div>';
+  return h + '</div></div>';
+}
+
+/* =====================================================================
+   Toast & sự kiện
+   ===================================================================== */
+let toastT;
+function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 2800); }
+
+const A = {
+  noop() {},
+  nav(v) { UI.tab = v; renderApp(); },
+  homeTab(v) { UI.homeTab = v; renderApp(); },
+  range(v) { UI.range = v; renderApp(); },
+  dismissBanner() { S.settings.banner = false; mutate(); renderApp(); },
+  openSettings() { openOv({ k: 'settings' }); },
+  closeOv() { closeOv(); },
+  sheetBg(v, e) { if (e.target.classList.contains('sheetwrap')) closeOv(); },
+  openCapture() { openOv({ k: 'capture' }); },
+  cap(v) {
+    if (v === 'voice') { VC = { listening: false, text: '', err: '', rec: null }; OV.pop(); openOv({ k: 'voice' }); }
+    else if (v === 'photos') { PH = { items: [], running: false }; OV.pop(); openOv({ k: 'photos' }); }
+    else if (v === 'camera') { OV.pop(); renderOv(); const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.capture = 'environment'; i.onchange = () => { if (i.files && i.files.length) { PH = { items: [], running: false }; openOv({ k: 'photos' }); loadFiles(i.files); } }; i.click(); }
+    else { OV.pop(); openEditor(newDraft({ source: 'manual', fresh: true })); }
+  },
+  mic() { toggleMic(); },
+  voiceGo() { voiceGo(); },
+  voiceEx(v) { VC.text = EXAMPLES[+v]; voiceGo(); },
+  setType(v) { ED.type = v; ED.categoryId = null; if (v === 'income') { ED.costType = 'opex'; ED.split.on = false; } renderOv(); },
+  setCost(v) { setCost(ED, v); if (v === 'opex') ED.wpId = null; renderOv(); },
+  setProp(v) { setProperty(ED, v); renderOv(); },
+  setCat(v) { ED.categoryId = v; renderOv(); },
+  ambPick(v) { ED.amount = Math.round(ED.amb.base * +v); ED.amb = null; renderOv(); },
+  splitMode(v) { ED.split.mode = v; if (v === 'pct') { const ids = Object.keys(ED.split.sel).filter(k => ED.split.sel[k]); ids.forEach(id => { if (ED.split.pct[id] == null || ED.split.pct[id] === 0) ED.split.pct[id] = +(100 / Math.max(1, ids.length)).toFixed(2); }); } renderOv(); },
+  saveConfirm() { saveDraft(false); },
+  saveDraft() { saveDraft(true); },
+  mergeDup(v) { const ex = S.tx.find(t => t.id === v); if (!ex || !ED) return; ex.receiptId = ED.receiptId; ex.dupOf = null; audit(ex.id, 'Ghép ảnh hóa đơn', S.receipts[ED.receiptId] ? S.receipts[ED.receiptId].vendor : ''); if (ED.id) { const i = S.tx.findIndex(t => t.id === ED.id); if (i >= 0) S.tx.splice(i, 1); } mutate(); closeAllOv(); renderApp(); toast('Đã ghép ảnh vào khoản đã có, không tạo trùng'); },
+  openImage(v) { if (v && IMG[v]) openOv({ k: 'image', id: v }); },
+  openDraft(v) { const t = S.tx.find(x => x.id === v); if (!t) return; ED = draftFromTx(t); OV.push({ k: 'editor' }); applyHints(ED); renderOv(); },
+  delDraft(v) { deleteTx(v); },
+  flagSeen(v) { const p = v.split('|'), t = S.tx.find(x => x.id === p[0]); if (t) (t.flags || []).forEach(f => { if (f.wpId === p[1]) f.reviewed = true; }); mutate(); renderApp(); },
+  openTx(v) { openOv({ k: 'detail', id: v }); },
+  editTx(v) { const t = S.tx.find(x => x.id === v); if (!t) return; OV.pop(); ED = draftFromTx(t); OV.push({ k: 'editor' }); renderOv(); },
+  askDelete(v) { openOv({ k: 'confirmDel', id: v }); },
+  doDelete(v) { deleteTx(v); },
+  lType(v) { UI.ledger.type = v; renderApp(); },
+  gotoProp(v) { UI.ledger.prop = v; UI.ledger.type = 'all'; UI.ledger.range = '30'; UI.tab = 'ledger'; renderApp(); },
+  openProject(v) { if (OV.length && OV[OV.length - 1].k !== 'project') { /* giữ ngăn xếp */ } openOv({ k: 'project', id: v }); },
+  toggleWp(v) { UI.openWp[v] = !UI.openWp[v]; renderOv(); },
+  newCapex(v) { const p = v.split('|'), pr = S.projects.find(x => x.id === p[0]); const d = newDraft({ source: 'manual', costType: 'capex', propertyId: pr.propertyId, wpId: p[1], fresh: true }); applyHints(d); openEditor(d); },
+  editBudget(v) { openOv({ k: 'budget', id: v }); },
+  saveBudget(v) { const w = S.wps.find(x => x.id === v), n = parseInt(($('#bud').value || '').replace(/\D/g, '') || '0', 10); if (n <= 0) { toast('Nhập ngân sách lớn hơn 0'); return; } audit('wp-' + w.id, 'Sửa ngân sách ' + w.name, vnd(w.budget) + ' thành ' + vnd(n)); w.budget = n; _sm.rev = -1; mutate(); OV.pop(); renderOv(); renderApp(); toast('Đã cập nhật ngân sách'); },
+  posRefresh() { syncPos(); },
+  photoSample() { PH.items = sampleSpecs().map(s => ({ id: s.id, spec: s, img: makeImg(s), sel: true, state: 'ready' })); renderOv(); },
+  photoTog(v) { const i = PH.items.find(x => x.id === v); if (i) i.sel = !i.sel; renderOv(); },
+  photoGo() { processPhotos(); },
+  openTests() { openOv({ k: 'tests' }); },
+  resetData() { try { localStorage.removeItem(KEY); localStorage.removeItem(IKEY); } catch (e) { /* bỏ qua */ } IMG = {}; S = buildSeed(); ensurePos(); applyTheme(); rev++; _sm.rev = -1; closeAllOv(); UI = { tab: 'home', homeTab: 'ops', range: 'today', ledger: { prop: '', type: 'all', range: '7', q: '' }, openWp: {}, posBusy: false }; save(); renderApp(); toast('Đã khôi phục dữ liệu mẫu'); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el.dataset.v, e, el); } });
+
+function onModel(el, ev) {
+  const m = el.dataset.m; if (!m) return;
+  switch (m) {
+    case 'amount': { const v = parseInt(el.value.replace(/\D/g, '') || '0', 10); ED.amount = v; if (ED.amb) { ED.amb = null; const b = $('#ambbox'); if (b) b.remove(); } if (ev === 'change') el.value = v ? nf.format(v) : ''; refreshEditorLive(); break; }
+    case 'date': ED.date = el.value; refreshEditorLive(); break;
+    case 'note': ED.note = el.value; break;
+    case 'wpId': ED.wpId = el.value || null; if (ED.wpId && !ED.contractorId) { const w = S.wps.find(x => x.id === ED.wpId); if (w && WP_CONTRACTOR[w.name]) ED.contractorId = WP_CONTRACTOR[w.name]; } if (ev === 'change') renderOv(); break;
+    case 'contractorId': ED.contractorId = el.value || null; break;
+    case 'splitOn': ED.split.on = el.checked; if (el.checked) { ED.split.sel = {}; if (ED.propertyId) ED.split.sel[ED.propertyId] = true; ED.split.mode = 'even'; } else { const ids = Object.keys(ED.split.sel).filter(k => ED.split.sel[k]); if (ids.length && !ED.propertyId) ED.propertyId = ids[0]; } renderOv(); break;
+    case 'splitSel': ED.split.sel[el.dataset.id] = el.checked; if (el.checked && ED.split.mode === 'pct' && !ED.split.pct[el.dataset.id]) ED.split.pct[el.dataset.id] = 0; renderOv(); break;
+    case 'splitPct': ED.split.pct[el.dataset.id] = parseFloat(el.value) || 0; if (ev === 'change') renderOv(); else refreshEditorLive(); break;
+    case 'vText': VC.text = el.value; break;
+    case 'budget': { const v = parseInt(el.value.replace(/\D/g, '') || '0', 10); const bw = $('#bwords'); if (bw) bw.innerHTML = '<span class="mark">' + esc(vnWords(v)) + '</span>'; if (ev === 'change') el.value = v ? nf.format(v) : ''; break; }
+    case 'files': if (el.files && el.files.length) loadFiles(el.files); break;
+    case 'lProp': UI.ledger.prop = el.value; renderApp(); break;
+    case 'lRange': UI.ledger.range = el.value; renderApp(); break;
+    case 'lQ': UI.ledger.q = el.value; { const l = $('#ledgerList'); if (l) l.innerHTML = ledgerListHTML(); } break;
+    case 'tOpex': S.settings.tOpex = +el.value; mutate(); break;
+    case 'tCapex': S.settings.tCapex = +el.value; mutate(); break;
+    case 'theme': S.settings.theme = el.value; applyTheme(); mutate(); break;
+    case 'posFail': S.settings.posFail = el.checked; mutate(); break;
+    case 'life': { const p = prop(el.dataset.id); p.lifecycle = el.value; ensurePos(); mutate(); renderApp(); break; }
+  }
+}
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.m && ['amount', 'note', 'vText', 'splitPct', 'lQ', 'budget'].indexOf(e.target.dataset.m) >= 0) onModel(e.target, 'input'); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.m) onModel(e.target, 'change'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OV.length) closeOv(); if (e.key === 'Enter' && e.target.id === 'vin') { e.preventDefault(); voiceGo(); } });
+
+load(); renderApp();
+window.__hs = { parseVoice, runTests, vnWords, TESTS, state: () => S, A, renderApp, openEditor, newDraft, validate, warnings, ui: () => UI, ov: () => OV, ed: () => ED, buildSeed, findAmounts, norm };
+})();
+</script>
+</body>
+</html>

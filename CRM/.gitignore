@@ -1,0 +1,46 @@
+# Rào chắn 1 (rules.md): Chặn tuyệt đối việc đẩy nhầm file dữ liệu khách hàng lên Git
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.ods
+data/
+exports/
+*khach-hang*
+*customer*
+
+# Google Apps Script (clasp) & OAuth / API credentials
+.clasp.json
+.clasprc.json
+credentials*.json
+client_secret*.json
+token*.json
+service-account*.json
+*.pem
+*.p12
+*.key
+
+# Environment variables
+.env
+.env.*
+*.local
+
+# Dependencies & build
+node_modules/
+**/node_modules/
+dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor / OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

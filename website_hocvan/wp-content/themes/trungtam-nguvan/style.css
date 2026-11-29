@@ -1,0 +1,66 @@
+/*
+Theme Name: Trung Tâm Ngữ Văn - Scholarly Editorial
+Theme URI: https://trungtamnguvan.edu.vn
+Author: Trung Tâm Bồi Dưỡng Ngữ Văn THCS
+Author URI: https://trungtamnguvan.edu.vn
+Description: Giao diện WordPress chuyên biệt cho Trung Tâm Bồi Dưỡng Ngữ Văn THCS (Lớp 6–9) theo phong cách Văn Học Scholarly Editorial (Modern Editorial & Warm Academic). Hỗ trợ quản lý Khóa học, Phương pháp, Bảng vàng thành tích, Đội ngũ giáo viên và Phiếu đăng ký tư vấn.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GPL v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: trungtam-nguvan
+Tags: education, academic, editorial, custom-logo, custom-menu, featured-images
+*/
+
+html, body {
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
+}
+
+body {
+  overscroll-behavior: none;
+  background-color: #fcf9f4;
+  color: #1c1c19;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+main > :first-child {
+  margin-top: 0 !important;
+}
+
+main > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f3ee;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c8c4;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #717975;
+}
+
+/* WordPress Admin Bar offset for fixed header */
+body.admin-bar header.site-header {
+  top: 32px;
+}
+
+@media screen and (max-width: 782px) {
+  body.admin-bar header.site-header {
+    top: 46px;
+  }
+}

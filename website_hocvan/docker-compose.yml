@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: hocvan_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress_hocvan
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: wp_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - hocvan_net
+
+  wordpress:
+    image: wordpress:latest
+    container_name: hocvan_wordpress
+    depends_on:
+      - db
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_password
+      WORDPRESS_DB_NAME: wordpress_hocvan
+      WORDPRESS_DEBUG: 0
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/themes/trungtam-nguvan:/var/www/html/wp-content/themes/trungtam-nguvan
+    networks:
+      - hocvan_net
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: hocvan_phpmyadmin
+    depends_on:
+      - db
+    restart: unless-stopped
+    ports:
+      - "8089:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: wp_user
+      PMA_PASSWORD: wp_password
+    networks:
+      - hocvan_net
+
+volumes:
+  db_data:
+  wp_data:
+
+networks:
+  hocvan_net:
+    driver: bridge
